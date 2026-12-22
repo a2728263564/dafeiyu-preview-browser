@@ -106,8 +106,10 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const file = path.resolve(assetsRoot, '.' + rel);
+  let file = path.resolve(assetsRoot, '.' + rel);
   if (!file.startsWith(assetsRoot + path.sep) && file !== assetsRoot) { res.writeHead(403); res.end('forbidden'); return; }
+  // 目录请求回落到 index.html（GET / 与 GET /sub/ 都能用）
+  try { if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html'); } catch (_) {}
   if (path.extname(file).toLowerCase() === '.html') {
     const dest = String(req.headers['sec-fetch-dest'] || 'document');
     sendHtml(res, file, dest !== 'iframe');
