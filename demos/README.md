@@ -41,6 +41,6 @@
 
 - 5 个主演示：`aim-fps-demo.html`、`aim-webgl-demo.html`、`aim-fps-webgl-ui.html`、
   `VisionDetector-WebGL-TestGame.html`、`干员图鉴.html`
-- 12 个样式预览：`ui-preview/` 下 12 个 `.html`
+- 12 个样式预览：`ui-preview/` 下 12 个 `.html`，入口是 [`ui-preview/index.html`](ui-preview/index.html)
 - 没有外链资源；`干员图鉴.html` 的图片是内联 data URL，其余页面用内联 CSS / JS / Canvas
 - 全部按 UTF-8 存储，`.gitattributes` 已设 `eol=lf`

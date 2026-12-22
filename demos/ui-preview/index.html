@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>悬浮窗 / 面板样式预览</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#141b30; --line:rgba(120,160,255,.18); --ink:#e8edff; --sub:#9aa7c7;
+    --accent:#4f7dff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  main{max-width:980px;margin:0 auto;padding:36px 20px 48px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 24px}
+  h2{font-size:15px;margin:26px 0 12px;color:var(--sub);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .card{display:block;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    transition:transform .12s ease,border-color .12s ease}
+  .card:hover{transform:translateY(-2px);border-color:rgba(79,125,255,.55)}
+  .card .t{font-size:14px;font-weight:700;margin:0 0 4px}
+  .card .d{font-size:12.5px;color:var(--sub);margin:0}
+  .back{display:inline-block;margin-bottom:18px;color:var(--accent);text-decoration:none;font-size:13px}
+  footer{margin-top:36px;font-size:12px;color:var(--sub);line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../index.html">← 返回仓库索引</a>
+  <h1>悬浮窗 / 面板样式预览</h1>
+  <p class="lead">按 APK 代码里的颜色、圆角、字号、padding 直接写的静态还原页，用来对照悬浮窗和各面板的样式。共 12 个。</p>
+
+  <div class="grid">
+    <a class="card" href="apk-float-preview.html">
+      <p class="t">APK 工程 · 悬浮窗样式</p>
+      <p class="d">悬浮窗外观的完整还原</p>
+    </a>
+    <a class="card" href="float-ui-preview.html">
+      <p class="t">悬浮窗样式预览</p>
+      <p class="d">悬浮球 / 悬浮窗各状态</p>
+    </a>
+    <a class="card" href="firekey-pick-preview.html">
+      <p class="t">开火键精准取点层 · 样式预览</p>
+      <p class="d">开火区选点的取点层</p>
+    </a>
+    <a class="card" href="preview_home.html">
+      <p class="t">主页（竖屏 900×1560）</p>
+      <p class="d">竖屏主页</p>
+    </a>
+    <a class="card" href="home_from_code.html">
+      <p class="t">主页 · 按代码布局复刻</p>
+      <p class="d">按布局参数复刻的主页</p>
+    </a>
+    <a class="card" href="preview_ui.html">
+      <p class="t">主界面面板（深色）</p>
+      <p class="d">深色面板</p>
+    </a>
+    <a class="card" href="preview_imgui.html">
+      <p class="t">ImGui 风格面板对比</p>
+      <p class="d">深灰半透明 + 1 px 描边 + 直角</p>
+    </a>
+    <a class="card" href="preview_ui_full.html">
+      <p class="t">主界面完整版</p>
+      <p class="d">多区块完整面板</p>
+    </a>
+    <a class="card" href="fullscreen_from_code.html">
+      <p class="t">全屏悬浮层 · 按代码参数</p>
+      <p class="d">全屏悬浮层</p>
+    </a>
+    <a class="card" href="render4.html">
+      <p class="t">4 张 canvas 渲染对比</p>
+      <p class="d">渲染方案对比</p>
+    </a>
+    <a class="card" href="v71_panel.html">
+      <p class="t">v71 面板</p>
+      <p class="d">竖屏持握平板、固定横屏面板</p>
+    </a>
+    <a class="card" href="v72_panel.html">
+      <p class="t">v72 面板</p>
+      <p class="d">同上的后续版本</p>
+    </a>
+  </div>
+
+  <footer>
+    这些是分析阶段用来还原样式的静态页，不是 App 本体，来自对大肥鱼 1.02.95 的逆向分析，
+    不在仓库 MIT 许可覆盖范围内。
+  </footer>
+</main>
+</body>
+</html>
