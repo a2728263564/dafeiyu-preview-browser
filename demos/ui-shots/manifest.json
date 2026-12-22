@@ -1,0 +1,698 @@
+{
+  "generatedAt": "2026-12-22T21:45:43.575Z",
+  "shots": [
+    {
+      "name": "main_splash",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#splash": [
+          0,
+          0,
+          393,
+          852
+        ],
+        ".splash-bg": [
+          -54,
+          -118,
+          501,
+          1087
+        ],
+        ".splash-icon": [
+          131,
+          281,
+          132,
+          132
+        ],
+        ".splash-title": [
+          109,
+          477,
+          174,
+          60
+        ],
+        ".splash-sub": [
+          100,
+          555,
+          194,
+          16
+        ]
+      },
+      "pngBytes": 1418556,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "main_ad",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#adPage": [
+          0,
+          0,
+          393,
+          852
+        ],
+        ".ad-bg-portrait": [
+          0,
+          0,
+          393,
+          852
+        ],
+        ".ad-scrim": [
+          0,
+          0,
+          393,
+          852
+        ],
+        ".ad-content": [
+          0,
+          0,
+          393,
+          852
+        ],
+        "#adTitle": [
+          22,
+          104,
+          349,
+          35
+        ],
+        "#adStats": [
+          22,
+          219,
+          349,
+          72
+        ],
+        "#adSkip": [
+          312,
+          14,
+          65,
+          31
+        ]
+      },
+      "pngBytes": 305138,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "main_home",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#homePage": [
+          20,
+          58,
+          353,
+          668
+        ],
+        ".status-card": [
+          20,
+          58,
+          353,
+          213
+        ],
+        "#statusText": [
+          37,
+          75,
+          202,
+          32
+        ],
+        ".card-art": [
+          270,
+          168,
+          108,
+          112
+        ],
+        "#bootBar": [
+          20,
+          557,
+          353,
+          25
+        ],
+        ".bottom-nav": [
+          14,
+          774,
+          365,
+          68
+        ]
+      },
+      "pngBytes": 519994,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "main_ai",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#aiPage": [
+          20,
+          58,
+          353,
+          730
+        ],
+        ".balance-card": [
+          20,
+          273,
+          353,
+          121
+        ],
+        "#aiBalance": [
+          37,
+          314,
+          319,
+          43
+        ],
+        "#aiChat": [
+          37,
+          475,
+          319,
+          240
+        ],
+        ".bottom-nav": [
+          14,
+          774,
+          365,
+          68
+        ]
+      },
+      "pngBytes": 555108,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "main_settings",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#settingsPage": [
+          20,
+          58,
+          353,
+          794
+        ],
+        ".menu-list": [
+          20,
+          90,
+          353,
+          122
+        ],
+        ".bottom-nav": [
+          14,
+          774,
+          365,
+          68
+        ]
+      },
+      "pngBytes": 329249,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "theme_settings_builtin",
+      "page": "theme_settings.html",
+      "w": 393,
+      "h": 852,
+      "title": "主题设置",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#previewPhone": [
+          102,
+          72,
+          190,
+          380
+        ],
+        "#pageBg": [
+          0,
+          0,
+          393,
+          852
+        ],
+        "#previewName": [
+          177,
+          460,
+          39,
+          19
+        ],
+        ".wallpaper-item.active": [
+          141,
+          529,
+          111,
+          117
+        ],
+        "#scrimRange": [
+          37,
+          754,
+          323,
+          4
+        ]
+      },
+      "pngBytes": 355077,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "theme_settings_plain",
+      "page": "theme_settings.html",
+      "w": 393,
+      "h": 852,
+      "title": "主题设置",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#previewPhone": [
+          102,
+          72,
+          190,
+          380
+        ],
+        "#previewName": [
+          171,
+          460,
+          52,
+          19
+        ],
+        ".wallpaper-item.active": [
+          18,
+          529,
+          111,
+          117
+        ]
+      },
+      "pngBytes": 600049,
+      "pngW": 786,
+      "pngH": 1704
+    },
+    {
+      "name": "float_menu_aim",
+      "page": "float_menu.html",
+      "w": 340,
+      "h": 2127,
+      "title": "大肥鱼 悬浮菜单",
+      "scrollH": 2127,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#tabs": [
+          51,
+          11,
+          210,
+          28
+        ],
+        "#content": [
+          1,
+          48,
+          338,
+          2078
+        ],
+        ".float-panel": [
+          0,
+          0,
+          340,
+          2127
+        ],
+        "#runButton": [
+          269,
+          11,
+          56,
+          28
+        ]
+      },
+      "pngBytes": 496548,
+      "pngW": 680,
+      "pngH": 4254
+    },
+    {
+      "name": "float_menu_trigger",
+      "page": "float_menu.html",
+      "w": 340,
+      "h": 1042,
+      "title": "大肥鱼 悬浮菜单",
+      "scrollH": 1042,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#tabs": [
+          51,
+          11,
+          210,
+          28
+        ],
+        "#content": [
+          1,
+          48,
+          338,
+          993
+        ],
+        "#runButton": [
+          269,
+          11,
+          56,
+          28
+        ]
+      },
+      "pngBytes": 225097,
+      "pngW": 680,
+      "pngH": 2084
+    },
+    {
+      "name": "float_menu_model",
+      "page": "float_menu.html",
+      "w": 340,
+      "h": 905,
+      "title": "大肥鱼 悬浮菜单",
+      "scrollH": 905,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#tabs": [
+          51,
+          11,
+          210,
+          28
+        ],
+        "#content": [
+          1,
+          48,
+          338,
+          856
+        ],
+        "#runButton": [
+          269,
+          11,
+          56,
+          28
+        ]
+      },
+      "pngBytes": 214643,
+      "pngW": 680,
+      "pngH": 1810
+    },
+    {
+      "name": "float_menu_system",
+      "page": "float_menu.html",
+      "w": 340,
+      "h": 853,
+      "title": "大肥鱼 悬浮菜单",
+      "scrollH": 853,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#tabs": [
+          51,
+          11,
+          210,
+          28
+        ],
+        "#content": [
+          1,
+          48,
+          338,
+          804
+        ],
+        "#runButton": [
+          269,
+          11,
+          56,
+          28
+        ],
+        "#tuneCard": [
+          48,
+          521,
+          244,
+          200
+        ]
+      },
+      "pngBytes": 192435,
+      "pngW": 680,
+      "pngH": 1706
+    },
+    {
+      "name": "float_menu_aim_gyro",
+      "page": "float_menu.html",
+      "w": 340,
+      "h": 3208,
+      "title": "大肥鱼 悬浮菜单",
+      "scrollH": 3208,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#tabs": [
+          51,
+          11,
+          210,
+          28
+        ],
+        "#content": [
+          1,
+          48,
+          338,
+          3159
+        ]
+      },
+      "pngBytes": 797709,
+      "pngW": 680,
+      "pngH": 6416
+    },
+    {
+      "name": "dialog_device_info",
+      "page": "dialog_device_info.html",
+      "w": 393,
+      "h": 437,
+      "title": "设备信息",
+      "scrollH": 437,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          405
+        ]
+      },
+      "pngBytes": 101467,
+      "pngW": 786,
+      "pngH": 874
+    },
+    {
+      "name": "dialog_permission",
+      "page": "dialog_permission.html",
+      "w": 393,
+      "h": 539,
+      "title": "权限说明",
+      "scrollH": 539,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          506
+        ]
+      },
+      "pngBytes": 150222,
+      "pngW": 786,
+      "pngH": 1078
+    },
+    {
+      "name": "dialog_import_model",
+      "page": "dialog_import_model.html",
+      "w": 393,
+      "h": 607,
+      "title": "导入模型",
+      "scrollH": 607,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          575
+        ]
+      },
+      "pngBytes": 135004,
+      "pngW": 786,
+      "pngH": 1214
+    },
+    {
+      "name": "dialog_model_picker",
+      "page": "dialog_model_picker.html",
+      "w": 393,
+      "h": 569,
+      "title": "选择模型",
+      "scrollH": 569,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          486
+        ],
+        "#modelList": [
+          36,
+          128,
+          321,
+          391
+        ]
+      },
+      "pngBytes": 139232,
+      "pngW": 786,
+      "pngH": 1138
+    },
+    {
+      "name": "dialog_update",
+      "page": "dialog_update.html",
+      "w": 393,
+      "h": 409,
+      "title": "发现新版本",
+      "scrollH": 409,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          377
+        ]
+      },
+      "pngBytes": 132522,
+      "pngW": 786,
+      "pngH": 818
+    },
+    {
+      "name": "dialog_notice",
+      "page": "dialog_notice.html",
+      "w": 393,
+      "h": 465,
+      "title": "公告",
+      "scrollH": 465,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          432
+        ]
+      },
+      "pngBytes": 111005,
+      "pngW": 786,
+      "pngH": 930
+    },
+    {
+      "name": "dialog_changelog",
+      "page": "dialog_changelog.html",
+      "w": 393,
+      "h": 669,
+      "title": "更新日志",
+      "scrollH": 691,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          659
+        ],
+        ".content": [
+          16,
+          84,
+          361,
+          522
+        ]
+      },
+      "pngBytes": 200497,
+      "pngW": 786,
+      "pngH": 1338
+    },
+    {
+      "name": "dialog_manual",
+      "page": "dialog_manual.html",
+      "w": 393,
+      "h": 649,
+      "title": "使用文档",
+      "scrollH": 655,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          623
+        ],
+        ".scroll": [
+          16,
+          102,
+          361,
+          454
+        ]
+      },
+      "pngBytes": 197403,
+      "pngW": 786,
+      "pngH": 1298
+    },
+    {
+      "name": "dialog_acknowledgements",
+      "page": "dialog_acknowledgements.html",
+      "w": 393,
+      "h": 669,
+      "title": "友情致谢",
+      "scrollH": 691,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        ".dialog": [
+          16,
+          16,
+          361,
+          659
+        ],
+        ".content": [
+          16,
+          84,
+          361,
+          522
+        ]
+      },
+      "pngBytes": 168910,
+      "pngW": 786,
+      "pngH": 1338
+    }
+  ]
+}

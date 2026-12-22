@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大肥鱼 1.02.95 · 全部界面样式图</title>
+<style>
+ body{margin:0;padding:24px 18px 60px;background:#0b0d12;color:#e7eaf3;
+      font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+ h1{font-size:20px;margin:0 0 4px}
+ p.meta{color:#8b93a7;margin:0 0 22px;font-size:12px}
+ h2{font-size:15px;color:#9dc4ff;margin:30px 0 12px;font-weight:600}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px),1fr));gap:16px}
+ figure{margin:0;background:#141824;border:1px solid #222838;border-radius:10px;overflow:hidden}
+ figure img{display:block;width:100%;height:auto;background:#fff}
+ figcaption{padding:7px 9px;font-size:11px;color:#c3cadb;display:flex;flex-direction:column;gap:2px}
+ figcaption span{color:#7d859a}
+ .voice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 24px;padding:12px 14px;
+        background:#141824;border:1px solid #222838;border-radius:10px}
+ .voice audio{height:34px;max-width:100%}
+ .voice span{color:#8b93a7;font-size:12px}
+</style></head><body>
+<p style="margin:0 0 10px"><a href="../../index.html" style="color:#9dc4ff;font-size:12px;text-decoration:none">← 返回仓库索引</a></p>
+<h1>大肥鱼 1.02.95 · 全部界面样式图</h1>
+<p class="meta">共 21 张，2× 像素密度（CSS 尺寸 ×2）。生成方式：assets 下的 HTML 在 WebView 中注入真实数据渲染 → foreignObject 序列化为 SVG → canvas 栅格化 PNG。</p>
+<div class="voice"><b>启动欢迎语音</b><audio controls preload="metadata" src="voice_welcome.mp3"></audio>
+<span>voice_welcome.mp3 · 80684 B · 128 kbps / 24 kHz · 5.04 s —— 原生在主页露出时（<code>onHomeShown</code>）用 MediaPlayer 播，不在任何 PNG 里；见 README「启动欢迎语音」。</span></div>
+<h2>main_ui.html · 主页 / 启动页 / 公益广告 / AI / 设置</h2><div class="grid">
+<figure><a href="main_splash.png" target="_blank"><img src="main_splash.png" alt="main_splash" loading="lazy"></a><figcaption><b>main_splash</b><span>786x1704 px · CSS 393x852 · 1385 KB</span></figcaption></figure>
+<figure><a href="main_ad.png" target="_blank"><img src="main_ad.png" alt="main_ad" loading="lazy"></a><figcaption><b>main_ad</b><span>786x1704 px · CSS 393x852 · 298 KB</span></figcaption></figure>
+<figure><a href="main_home.png" target="_blank"><img src="main_home.png" alt="main_home" loading="lazy"></a><figcaption><b>main_home</b><span>786x1704 px · CSS 393x852 · 508 KB</span></figcaption></figure>
+<figure><a href="main_ai.png" target="_blank"><img src="main_ai.png" alt="main_ai" loading="lazy"></a><figcaption><b>main_ai</b><span>786x1704 px · CSS 393x852 · 542 KB</span></figcaption></figure>
+<figure><a href="main_settings.png" target="_blank"><img src="main_settings.png" alt="main_settings" loading="lazy"></a><figcaption><b>main_settings</b><span>786x1704 px · CSS 393x852 · 322 KB</span></figcaption></figure>
+</div>
+<h2>theme_settings.html · 主题与壁纸</h2><div class="grid">
+<figure><a href="theme_settings_builtin.png" target="_blank"><img src="theme_settings_builtin.png" alt="theme_settings_builtin" loading="lazy"></a><figcaption><b>theme_settings_builtin</b><span>786x1704 px · CSS 393x852 · 347 KB</span></figcaption></figure>
+<figure><a href="theme_settings_plain.png" target="_blank"><img src="theme_settings_plain.png" alt="theme_settings_plain" loading="lazy"></a><figcaption><b>theme_settings_plain</b><span>786x1704 px · CSS 393x852 · 586 KB</span></figcaption></figure>
+</div>
+<h2>float_menu.html · 悬浮菜单（含自动调参 / 陀螺仪）</h2><div class="grid">
+<figure><a href="float_menu_aim.png" target="_blank"><img src="float_menu_aim.png" alt="float_menu_aim" loading="lazy"></a><figcaption><b>float_menu_aim</b><span>680x4254 px · CSS 340x2127 · 485 KB</span></figcaption></figure>
+<figure><a href="float_menu_aim_gyro.png" target="_blank"><img src="float_menu_aim_gyro.png" alt="float_menu_aim_gyro" loading="lazy"></a><figcaption><b>float_menu_aim_gyro</b><span>680x6416 px · CSS 340x3208 · 779 KB</span></figcaption></figure>
+<figure><a href="float_menu_trigger.png" target="_blank"><img src="float_menu_trigger.png" alt="float_menu_trigger" loading="lazy"></a><figcaption><b>float_menu_trigger</b><span>680x2084 px · CSS 340x1042 · 220 KB</span></figcaption></figure>
+<figure><a href="float_menu_model.png" target="_blank"><img src="float_menu_model.png" alt="float_menu_model" loading="lazy"></a><figcaption><b>float_menu_model</b><span>680x1810 px · CSS 340x905 · 210 KB</span></figcaption></figure>
+<figure><a href="float_menu_system.png" target="_blank"><img src="float_menu_system.png" alt="float_menu_system" loading="lazy"></a><figcaption><b>float_menu_system</b><span>680x1706 px · CSS 340x853 · 188 KB</span></figcaption></figure>
+</div>
+<h2>dialog_*.html · 全部弹窗</h2><div class="grid">
+<figure><a href="dialog_device_info.png" target="_blank"><img src="dialog_device_info.png" alt="dialog_device_info" loading="lazy"></a><figcaption><b>dialog_device_info</b><span>786x874 px · CSS 393x437 · 99 KB</span></figcaption></figure>
+<figure><a href="dialog_permission.png" target="_blank"><img src="dialog_permission.png" alt="dialog_permission" loading="lazy"></a><figcaption><b>dialog_permission</b><span>786x1078 px · CSS 393x539 · 147 KB</span></figcaption></figure>
+<figure><a href="dialog_import_model.png" target="_blank"><img src="dialog_import_model.png" alt="dialog_import_model" loading="lazy"></a><figcaption><b>dialog_import_model</b><span>786x1214 px · CSS 393x607 · 132 KB</span></figcaption></figure>
+<figure><a href="dialog_model_picker.png" target="_blank"><img src="dialog_model_picker.png" alt="dialog_model_picker" loading="lazy"></a><figcaption><b>dialog_model_picker</b><span>786x1138 px · CSS 393x569 · 136 KB</span></figcaption></figure>
+<figure><a href="dialog_update.png" target="_blank"><img src="dialog_update.png" alt="dialog_update" loading="lazy"></a><figcaption><b>dialog_update</b><span>786x818 px · CSS 393x409 · 129 KB</span></figcaption></figure>
+<figure><a href="dialog_notice.png" target="_blank"><img src="dialog_notice.png" alt="dialog_notice" loading="lazy"></a><figcaption><b>dialog_notice</b><span>786x930 px · CSS 393x465 · 108 KB</span></figcaption></figure>
+<figure><a href="dialog_changelog.png" target="_blank"><img src="dialog_changelog.png" alt="dialog_changelog" loading="lazy"></a><figcaption><b>dialog_changelog</b><span>786x1338 px · CSS 393x669 · 196 KB</span></figcaption></figure>
+<figure><a href="dialog_manual.png" target="_blank"><img src="dialog_manual.png" alt="dialog_manual" loading="lazy"></a><figcaption><b>dialog_manual</b><span>786x1298 px · CSS 393x649 · 193 KB</span></figcaption></figure>
+<figure><a href="dialog_acknowledgements.png" target="_blank"><img src="dialog_acknowledgements.png" alt="dialog_acknowledgements" loading="lazy"></a><figcaption><b>dialog_acknowledgements</b><span>786x1338 px · CSS 393x669 · 165 KB</span></figcaption></figure>
+</div>
+</body></html>

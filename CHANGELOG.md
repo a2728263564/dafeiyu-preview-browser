@@ -21,6 +21,7 @@
   `KalmanTracker.kt`、`BezierMover.kt`、`TriggerController.kt`、`AutoTuner.kt`、`DeltaClasses.kt`
 - `algorithms/notes/aimcontroller_dump.txt`：`AimController` 11 个方法的指令级 dump
 - `.nojekyll`：让 GitHub Pages 原样发布（不套 Jekyll 过滤）
+- `demos/ui-shots/`：大肥鱼 1.02.95 全部界面样式图鉴（21 张 2× PNG + `index.png` 联系表 + `index.html` + `voice_welcome.mp3`），由 App 真实 WebView 页面渲染而来
 
 ### 变更
 

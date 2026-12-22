@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-22T21:45:03.735Z",
+  "shots": [
+    {
+      "name": "main_splash",
+      "page": "main_ui.html",
+      "w": 393,
+      "h": 852,
+      "title": "大肥鱼",
+      "scrollH": 852,
+      "hiddenCount": 0,
+      "hiddenSamples": [],
+      "blocks": {
+        "#splash": [
+          0,
+          0,
+          393,
+          852
+        ],
+        ".splash-bg": [
+          -54,
+          -118,
+          501,
+          1087
+        ],
+        ".splash-icon": [
+          131,
+          281,
+          132,
+          132
+        ],
+        ".splash-title": [
+          109,
+          477,
+          174,
+          60
+        ],
+        ".splash-sub": [
+          100,
+          555,
+          194,
+          16
+        ]
+      },
+      "pngBytes": 1418556,
+      "pngW": 786,
+      "pngH": 1704
+    }
+  ]
+}
