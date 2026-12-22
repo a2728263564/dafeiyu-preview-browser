@@ -7,3 +7,5 @@ out/
 *.mp3
 !demo/**
 .DS_Store
+*.log
+downloads/

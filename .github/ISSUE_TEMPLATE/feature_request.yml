@@ -1,0 +1,32 @@
+name: 功能建议
+description: 新的桥桩映射、新的截图条目、管线改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么
+      description: 现在哪里别扭，或者哪个原生方法/界面还没覆盖
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你的想法
+      description: |
+        如果是新的桥桩方法，请给出页面里的原始调用（`onclick="invokeNative('...')"`）与目标页面；
+        如果是新的截图条目，请给出页面名、视口尺寸与需要注入的数据。
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及部分
+      options:
+        - 桥桩 bridge.js
+        - 截图管线 shot.html / shots.js
+        - 服务器 serve-assets.js
+        - 画廊 ui-shot-index.py
+        - 文档
+    validations:
+      required: true

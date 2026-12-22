@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: syntax + bridge injection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 语法检查
+        run: |
+          for f in tools/serve-assets.js tools/shot/bridge.js tools/shot/shots.js; do
+            node --check "$f"
+          done
+
+      - name: 起服务并验证注入规则
+        env:
+          ASSETS_DIR: demo
+        run: |
+          node tools/serve-assets.js 8899 &
+          SERVER=$!
+          for i in $(seq 1 40); do
+            curl -sf -o /dev/null http://127.0.0.1:8899/ && break
+            sleep 0.25
+          done
+
+          code_root=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8899/)
+          code_bridge=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8899/__bridge.js)
+          top=$(curl -s http://127.0.0.1:8899/ | grep -c '<script src="/__bridge.js"></script>' || true)
+          iframe=$(curl -s -H 'sec-fetch-dest: iframe' http://127.0.0.1:8899/ | grep -c '__bridge.js' || true)
+          traversal=$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8899/__shot/../serve-assets.js')
+
+          echo "root=$code_root bridge.js=$code_bridge top=$top iframe=$iframe traversal=$traversal"
+          kill $SERVER
+
+          test "$code_root" = "200"
+          test "$code_bridge" = "200"
+          test "$top" = "1"
+          test "$iframe" = "0"
+          test "$traversal" = "404" -o "$traversal" = "403"
+
+      - name: 检查产物未入库
+        run: |
+          ! git ls-files | grep -E '\.(apk|zip|png|jpg|mp3)$'
