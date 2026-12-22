@@ -13,6 +13,26 @@
 > （`models/`、`algorithms/`、`root/`、`demos/`、`docs/`）。APK 本体（`*.apk`）和抽出来的
 > 其它 `assets/`、`res/`、`lib/` 文件不入库；跑预览工具时用 `ASSETS_DIR` 指向你自己的资产目录。
 
+## 在线预览（GitHub Pages）
+
+仓库根目录的 [`index.html`](index.html) 是演示索引页，直接点开就能在浏览器里跑，不用下载：
+
+- 索引：<https://a2728263564.github.io/dafeiyu-preview-browser/>
+- FPS + AI 瞄准可视化：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/aim-fps-demo.html>
+- AI 瞄准可视化（WebGL）：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/aim-webgl-demo.html>
+- WebGL 悬浮窗：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/aim-fps-webgl-ui.html>
+- Three.js 算法实测：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/VisionDetector-WebGL-TestGame.html>
+- 干员图鉴：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/%E5%B9%B2%E5%91%98%E5%9B%BE%E9%89%B4.html>
+- 悬浮窗/面板样式预览：<https://a2728263564.github.io/dafeiyu-preview-browser/demos/ui-preview/>
+
+页面全部自包含（无外链脚本/样式/字体），本地也可以直接双击 `demos/*.html` 打开。
+
+方案文档（Markdown，GitHub 上直接看）：
+
+- 触摸注入方案：<https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/touch/README.md>
+- 吸附瞄准方案：<https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/aim-assist/README.md>
+- 算法总览：<https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/README.md>
+
 ## 目录
 
 ```
@@ -27,7 +47,9 @@ demo/
   index.html          桥桩自测页（不需要 App 资产）
   notice.html         二级页样例
 models/               11 个 TFLite 推理模型 + models.json 注册表（109.8 MiB）
-algorithms/           应用自有代码的 smali（501 个）+ 算法 dump（Kalman / Bezier / Gyro / uinput）
+algorithms/           应用自有代码的 smali（501 个）+ 算法 dump（Kalman / Bezier / Gyro / uinput / AimController）
+  touch/              触摸注入方案（README + RootBridge.kt / GyroController.kt）
+  aim-assist/         吸附瞄准方案（README + AimEngine.kt / AimConfig.kt / KalmanTracker.kt 等）
 root/                 root 注入方案：daemon 行协议、内核驱动 aim_touch、改包脚本、libroot_daemon.so
 demos/                5 个 HTML 演示 + ui-preview/ 12 个悬浮窗样式预览（自包含，可直接打开）
 docs/                 逆向报告 REPORT.md、assets 清单 ASSETS.md
@@ -39,6 +61,8 @@ docs/                 逆向报告 REPORT.md、assets 清单 ASSETS.md
 | --- | --- | --- |
 | [`models/`](models/README.md) | 11 个 `.tflite`（109.8 MiB）+ `models.json` | 推理模型与注册表，APK `assets/` 原样拷贝 |
 | [`algorithms/`](algorithms/README.md) | 501 个 smali + `notes/` 指令级 dump | 应用自有代码 `com.yolotouchhelp.aimbot`，推理 → 跟踪 → 瞄准/开火 → 注入链路 |
+| [`algorithms/touch/`](algorithms/touch/README.md) | 触摸注入方案：root daemon 行协议、uinput 事件序列、分区避让、陀螺仪共享区 | 对应 `injector/` smali，附重写实现 `RootBridge.kt` / `GyroController.kt` |
+| [`algorithms/aim-assist/`](algorithms/aim-assist/README.md) | 吸附瞄准方案：选靶评分、卡尔曼、瞄准点、PID / 贝塞尔 / 陀螺仪、开火、参数表 | 对应 `controller/` smali，附重写实现 `AimEngine.kt` / `AimConfig.kt` 等 7 个文件 |
 | [`root/`](root/README.md) | daemon 行协议、内核驱动 `aim_touch`、改包脚本、`libroot_daemon.so` | 三条注入路径：root daemon / 内核驱动 / Shizuku |
 | [`demos/`](demos/README.md) | 5 个 HTML 演示 + `ui-preview/` 12 个样式预览 | 自包含页面，双击即可在浏览器打开 |
 | [`docs/`](docs/README.md) | `REPORT.md`（逆向报告）、`ASSETS.md`（assets 清单） | 清单/资源/代码/native/assets 还原记录 |

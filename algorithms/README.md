@@ -26,9 +26,23 @@ smali/com/yolotouchhelp/aimbot/      应用自有代码，501 个 .smali（3.5 M
   databinding/  4   ViewBinding 生成类
   (根)          14  R / R$* 资源类 + IRemoteInjector / $Stub / $Stub$Proxy / $Default（AIDL）
 notes/
-  kalman_bezier.txt   49,121 B  KalmanObjectTracker + BezierMover 指令级 dump（8 个方法）
-  gyro_uinput.txt     52,490 B  GyroController + UinputInjector 指令级 dump（46 个方法）
+  kalman_bezier.txt       49,121 B  KalmanObjectTracker + BezierMover 指令级 dump（8 个方法）
+  gyro_uinput.txt         52,490 B  GyroController + UinputInjector 指令级 dump（46 个方法）
+  aimcontroller_dump.txt  46,299 B  AimController 11 个方法的指令级 dump
+touch/                              触摸注入方案（文档 + 重写实现）
+  README.md             协议 / uinput 事件序列 / 分区与避让 / 陀螺仪共享区 / 失败模式
+  src/RootBridge.kt     root daemon 客户端（行协议、量程探测、aim/hold/idle、独立触点开火）
+  src/GyroController.kt 陀螺仪 shim 注入 + 共享区读写
+aim-assist/                         吸附瞄准方案（文档 + 重写实现）
+  README.md             选靶评分 / 卡尔曼 / 瞄准点 / PID·贝塞尔·陀螺仪 / 稳定边界 / 开火 / 参数表
+  src/AimEngine.kt / AimConfig.kt / KalmanTracker.kt / BezierMover.kt
+  src/TriggerController.kt / AutoTuner.kt / DeltaClasses.kt
 ```
+
+两份方案文档：
+
+- 触摸注入：[`touch/README.md`](touch/README.md)
+- 吸附瞄准：[`aim-assist/README.md`](aim-assist/README.md)
 
 501 个类 / 3,800 个方法 / 1,604 个字段（应用自有，见 `docs/REPORT.md` §5）。
 

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大肥鱼 · 逆向产物预览</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#141b30; --line:rgba(120,160,255,.18); --ink:#e8edff; --sub:#9aa7c7;
+    --accent:#4f7dff; --accent-2:#7c5cff; --ok:#2bd4a4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  body{background-image:radial-gradient(900px 500px at 15% -10%,rgba(79,125,255,.20),transparent 60%),
+        radial-gradient(700px 450px at 90% 0%,rgba(124,92,255,.16),transparent 60%)}
+  .wrap{max-width:1120px;margin:0 auto;padding:36px 20px 72px}
+  header h1{margin:0 0 6px;font-size:26px;letter-spacing:.3px}
+  header p{margin:0;color:var(--sub);font-size:14px;line-height:1.7}
+  .pill{display:inline-block;margin-top:12px;padding:4px 10px;border:1px solid var(--line);
+    border-radius:999px;font-size:12px;color:var(--sub);background:rgba(255,255,255,.03)}
+  h2{font-size:15px;margin:34px 0 12px;color:var(--sub);font-weight:600;letter-spacing:.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{display:block;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-2px);border-color:rgba(79,125,255,.55);
+    box-shadow:0 12px 30px rgba(40,70,180,.25)}
+  .card .t{font-size:15px;font-weight:700;margin:0 0 6px;line-height:1.35}
+  .card .d{font-size:12.5px;color:var(--sub);line-height:1.6;margin:0}
+  .card .m{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+    color:var(--sub);background:rgba(255,255,255,.02)}
+  .tag.big{color:#ffd18a;border-color:rgba(255,209,138,.35)}
+  .tag.new{color:var(--ok);border-color:rgba(43,212,164,.35)}
+  .card.small{padding:12px 14px}
+  .card.small .t{font-size:13.5px;margin:0}
+  footer{margin-top:44px;font-size:12px;color:var(--sub);line-height:1.8}
+  footer a{color:#9db4ff}
+  a.plain{color:#9db4ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>大肥鱼 1.02.95 · 逆向产物预览</h1>
+    <p>
+      大肥鱼（<code>com.yolotouchhelp.aimbot</code>，包名 <code>com.dafeiyu</code>）的推理模型、算法 smali、
+      root 注入方案与 HTML 演示。下面每个页面都是自包含的单文件 demo，点开即在浏览器里跑。
+    </p>
+    <span class="pill">GitHub Pages · 全部页面离线自包含，无外链</span>
+  </header>
+
+  <h2>主演示</h2>
+  <div class="grid">
+    <a class="card" href="demos/aim-fps-demo.html">
+      <p class="t">三角洲 · 第三人称 FPS 瞄准可视化</p>
+      <p class="d">左侧调瞄具部位、灵敏度/间隔、锁定/注入、开火键/标注、场景；中间是可视化 FPS 靶场与锁定框。</p>
+      <div class="m"><span class="tag">43 KB</span><span class="tag">Canvas</span></div>
+    </a>
+    <a class="card" href="demos/aim-webgl-demo.html">
+      <p class="t">三角洲 · AI 瞄准可视化（WebGL）</p>
+      <p class="d">滑块调瞄准部位、灵敏度、锁定/注入参数、目标过滤/场景，WebGL 实时绘制目标与瞄准点。</p>
+      <div class="m"><span class="tag">33 KB</span><span class="tag">WebGL</span></div>
+    </a>
+    <a class="card" href="demos/aim-fps-webgl-ui.html">
+      <p class="t">三角洲 · WebGL 悬浮窗（功能一比一）</p>
+      <p class="d">WebGL 画 1280×720 场景，悬浮面板与按钮也由 WebGL 绘制并可点击，功能与 APK 一致。</p>
+      <div class="m"><span class="tag">29 KB</span><span class="tag">WebGL</span></div>
+    </a>
+    <a class="card" href="demos/VisionDetector-WebGL-TestGame.html">
+      <p class="t">VisionDetector · Three.js 算法实测</p>
+      <p class="d">内联 three.js 的迷你 FPS 靶场（准星、摇杆、开火键、HUD），右侧面板实时统计与日志，对照算法口径。</p>
+      <div class="m"><span class="tag big">6.3 MB</span><span class="tag">Three.js</span></div>
+    </a>
+    <a class="card" href="demos/干员图鉴.html">
+      <p class="t">三角洲行动 · 干员图鉴</p>
+      <p class="d">干员立绘、名称与技能说明；图片以内联 data URL 嵌在页面里，离线可用。</p>
+      <div class="m"><span class="tag big">2.2 MB</span><span class="tag">图鉴</span></div>
+    </a>
+  </div>
+
+  <h2>悬浮窗 / 面板样式预览</h2>
+  <div class="grid">
+    <a class="card small" href="demos/ui-preview/apk-float-preview.html"><p class="t">APK 工程 · 悬浮窗样式</p></a>
+    <a class="card small" href="demos/ui-preview/float-ui-preview.html"><p class="t">悬浮窗样式预览</p></a>
+    <a class="card small" href="demos/ui-preview/firekey-pick-preview.html"><p class="t">开火键精准取点层 · 样式预览</p></a>
+    <a class="card small" href="demos/ui-preview/preview_home.html"><p class="t">主页（竖屏 900×1560）</p></a>
+    <a class="card small" href="demos/ui-preview/home_from_code.html"><p class="t">主页 · 按代码布局复刻</p></a>
+    <a class="card small" href="demos/ui-preview/preview_ui.html"><p class="t">主界面面板（深色）</p></a>
+    <a class="card small" href="demos/ui-preview/preview_imgui.html"><p class="t">ImGui 风格面板对比</p></a>
+    <a class="card small" href="demos/ui-preview/preview_ui_full.html"><p class="t">主界面完整版</p></a>
+    <a class="card small" href="demos/ui-preview/fullscreen_from_code.html"><p class="t">全屏悬浮层 · 按代码参数</p></a>
+    <a class="card small" href="demos/ui-preview/render4.html"><p class="t">4 张 canvas 渲染对比</p></a>
+    <a class="card small" href="demos/ui-preview/v71_panel.html"><p class="t">v71 面板 · 横屏面板</p></a>
+    <a class="card small" href="demos/ui-preview/v72_panel.html"><p class="t">v72 面板</p></a>
+  </div>
+
+  <h2>仓库</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser">
+      <p class="t">GitHub 仓库</p>
+      <p class="d">tools/ 预览与截图管线、models/ 11 个 TFLite、algorithms/ 501 个 smali、root/ 注入方案、docs/ 逆向报告。</p>
+      <div class="m"><span class="tag">a2728263564/dafeiyu-preview-browser</span></div>
+    </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/models/README.md">
+      <p class="t">models/ 模型清单</p>
+      <p class="d">11 个模型的大小、精度、输入/输出、类别与 models.json 字段说明。</p>
+    </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/README.md">
+      <p class="t">algorithms/ 算法链路</p>
+      <p class="d">推理 → 跟踪 → 瞄准 / 开火 → 注入，全链路 smali 类与方法签名。</p>
+    </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/root/README.md">
+      <p class="t">root/ 注入方案</p>
+      <p class="d">daemon 行协议、内核驱动 aim_touch、Shizuku 对照、patch_root_only.py。</p>
+    </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/touch/README.md">
+      <p class="t">触摸注入方案</p>
+      <p class="d">root daemon 行协议、uinput 事件序列、分区避让与贴边重锚、陀螺仪共享区布局、失败模式；附 RootBridge.kt / GyroController.kt。</p>
+    </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/aim-assist/README.md">
+      <p class="t">吸附瞄准方案</p>
+      <p class="d">lockedBoxScore 选靶、卡尔曼预测、aimY 瞄准点、PID / 贝塞尔 / 陀螺仪三模式、开火判定与全部参数默认值；附 7 个 .kt 实现。</p>
+    </a>
+  </div>
+
+  <footer>
+    本页只是索引；演示页面全部在 <code>demos/</code> 下，来自对大肥鱼 1.02.95 的逆向分析，
+    不是 App 本体，不在仓库 MIT 许可覆盖范围内。
+  </footer>
+</div>
+</body>
+</html>

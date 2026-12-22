@@ -14,10 +14,19 @@
 - `demos/`：5 个自包含 HTML 演示（FPS 瞄准可视化、WebGL 悬浮窗、Three.js 算法实测、干员图鉴）
   + `ui-preview/` 12 个悬浮窗/面板样式预览
 - `docs/`：`REPORT.md` 逆向报告、`ASSETS.md` 清单
+- `index.html`：仓库根目录的演示索引页（5 个 demo + 12 个样式预览），配合 GitHub Pages 在线预览
+- `algorithms/touch/`：触摸注入方案文档 + 重写实现 `RootBridge.kt` / `GyroController.kt`
+  （root daemon 行协议、uinput 事件序列、分区避让、陀螺仪共享区布局、失败模式）
+- `algorithms/aim-assist/`：吸附瞄准方案文档 + 重写实现 `AimEngine.kt`、`AimConfig.kt`、
+  `KalmanTracker.kt`、`BezierMover.kt`、`TriggerController.kt`、`AutoTuner.kt`、`DeltaClasses.kt`
+- `algorithms/notes/aimcontroller_dump.txt`：`AimController` 11 个方法的指令级 dump
+- `.nojekyll`：让 GitHub Pages 原样发布（不套 Jekyll 过滤）
 
 ### 变更
 
 - README 改写仓库组成与目录树，补充「逆向分析产物」一节
+- README 增加「在线预览（GitHub Pages）」一节：索引与 5 个 demo 的直达链接
+- `algorithms/README.md` 目录树补 `touch/`、`aim-assist/`、`aimcontroller_dump.txt`
 - README 许可段落改为 MIT（指向 `LICENSE`），注明逆向产物不在 MIT 覆盖范围
 - `.gitattributes` 为 `*.tflite`、`*.so` 增加二进制属性
 - `package.json` 版本升到 1.1.0
