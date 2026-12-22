@@ -6,6 +6,8 @@ out/
 *.jpg
 *.mp3
 !demo/**
+!demos/ui-shots/*.png
+!demos/ui-shots/*.mp3
 .DS_Store
 *.log
 downloads/
