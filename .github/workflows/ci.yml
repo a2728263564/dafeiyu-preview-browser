@@ -54,4 +54,4 @@ jobs:
 
       - name: 检查产物未入库
         run: |
-          ! git ls-files | grep -E '\.(apk|zip|png|jpg|mp3)$' | grep -v '^demos/ui-shots/'
+          ! git ls-files | grep -E '\.(apk|zip|png|jpg|mp3)$' | grep -v -E '^demos/(ui-shots|dafeiyu-app)/'

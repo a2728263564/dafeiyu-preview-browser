@@ -2,7 +2,7 @@
 
 纯静态、零外部依赖（没有外链脚本 / 样式 / 字体，three.js 与图片都内联），
 双击用浏览器打开即可，或用仓库自带的 `node tools/serve-assets.js` 起服务后访问。
-共 **5 个主演示 + 12 个悬浮窗/面板样式预览**，全部放在这个目录下，未做任何改动。
+共 **5 个主演示 + 12 个悬浮窗/面板样式预览 + 1 套可交互演示（`dafeiyu-app/`）+ 1 份界面图鉴（`ui-shots/`）**，全部放在这个目录下，未做任何改动。
 
 ## 主演示
 
@@ -34,8 +34,23 @@
 | `v72_panel.html` | 5.5 KB | v72 面板：同上的后续版本 |
 
 > 这些是分析阶段用来还原样式的静态页，**不是 App 本体**，和 APK 里真实的 WebView 页面
-> （`assets/main_ui.html`、`float_menu.html` 等）不是同一批文件；后者靠 [`../tools/serve-assets.js`](../tools/serve-assets.js)
-> 配合 `ASSETS_DIR` 在浏览器里跑，见仓库根 [README](../README.md)。
+> （`assets/main_ui.html`、`float_menu.html` 等）不是同一批文件；真页面在下面两节：
+> [`dafeiyu-app/`](dafeiyu-app/README.md)（原样复制 + 桥桩，可点击）和 [`ui-shots/`](ui-shots/README.md)（同一批页面渲染出的截图图鉴）。
+
+## 大肥鱼可交互演示（`dafeiyu-app/`，能点的那个）
+
+App 的 12 个真实 WebView 页面（`main_ui.html`、`theme_settings.html`、`float_menu.html`、9 个 `dialog_*.html`）
+从 `apk/out/project/assets/` 原样复制过来，只做两件事：每页 `<head>` 里插一行 `<script src="bridge.js"></script>`，
+以及把截图管线用的 `apk/tools/shot/bridge.js` 复制成演示版（去掉「只在顶层窗口生效」那行，好让首页用 iframe 嵌主页）。
+
+于是原生桥（`YoloTouchHelpApp`、`ThemeHost`、`FloatMenuHost`、各 `*Host`）在浏览器里有了等价实现：
+有对应页面的方法真跳页，原生专属的方法（自瞄开关、导出/导入配置、退出程序、打开 Telegram…）页内 toast 说明；
+主页语音播同一份 `voice_welcome.mp3`，右上角有语音胶囊；每页左上角 `‹ 返回`、Esc 回主页；主题选择落 `localStorage`。
+
+- 入口：[`dafeiyu-app/index.html`](dafeiyu-app/index.html)（手机外框嵌主页 + 12 个页面直达链接）
+- 主界面：[`dafeiyu-app/main_ui.html`](dafeiyu-app/main_ui.html)（启动页 2 秒 → 公益广告 6 秒 → 主页）
+- 悬浮菜单：`dafeiyu-app/float_menu.html`（自瞄 / 扳机 / 模型 / 系统 四页签，自动调参跑演示进度条）
+- 说明：[`dafeiyu-app/README.md`](dafeiyu-app/README.md)
 
 ## 大肥鱼界面图鉴（`ui-shots/`）
 
@@ -50,6 +65,7 @@ App 的 12 个真实 WebView 页面（`main_ui.html`、`theme_settings.html`、`
 - 5 个主演示：`aim-fps-demo.html`、`aim-webgl-demo.html`、`aim-fps-webgl-ui.html`、
   `VisionDetector-WebGL-TestGame.html`、`干员图鉴.html`
 - 12 个样式预览：`ui-preview/` 下 12 个 `.html`，入口是 [`ui-preview/index.html`](ui-preview/index.html)
+- 可交互演示：`dafeiyu-app/`（12 个真实页面 + `bridge.js` + 图/语音资源，入口 `dafeiyu-app/index.html`）
 - 21 张界面图鉴：`ui-shots/`（`index.html` + 21 PNG + `index.png` + `voice_welcome.mp3`）
 - 没有外链资源；`干员图鉴.html` 的图片是内联 data URL，其余页面用内联 CSS / JS / Canvas
 - 全部按 UTF-8 存储，`.gitattributes` 已设 `eol=lf`

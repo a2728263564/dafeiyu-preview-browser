@@ -8,6 +8,9 @@ out/
 !demo/**
 !demos/ui-shots/*.png
 !demos/ui-shots/*.mp3
+!demos/dafeiyu-app/*.png
+!demos/dafeiyu-app/*.jpg
+!demos/dafeiyu-app/*.mp3
 .DS_Store
 *.log
 downloads/

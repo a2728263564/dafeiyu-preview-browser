@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大肥鱼 1.02.95 · 可交互 HTML 演示</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 18px 56px;
+    background: #0b0d12; color: #e7eaf3;
+    font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  a { color: #9dc4ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { font-size: 12px; margin: 0 0 10px; display: inline-block; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.meta { color: #8b93a7; margin: 0 0 20px; font-size: 12px; }
+  .wrap { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  /* 手机外框：393×852（= App 里的 CSS 视口） */
+  .phone {
+    flex: 0 0 auto; width: 393px; max-width: 100%; height: 852px;
+    border-radius: 30px; overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 1px #2a3142, 0 20px 60px rgba(0, 0, 0, .55);
+  }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .side { flex: 1 1 300px; min-width: 280px; max-width: 560px; }
+  .cta {
+    display: inline-block; margin: 0 0 18px; padding: 10px 16px; border-radius: 10px;
+    background: #2f6bff; color: #fff !important; font-weight: 600; font-size: 13px;
+  }
+  h2 { font-size: 14px; color: #9dc4ff; margin: 22px 0 8px; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border: 1px solid #222838; border-radius: 10px; background: #141824; margin: 0 0 8px; }
+  li a { display: block; padding: 10px 12px; color: #e7eaf3; }
+  li a b { font-weight: 600; }
+  li a span { display: block; color: #7d859a; font-size: 12px; margin-top: 2px; }
+  .note { border: 1px solid #222838; border-radius: 10px; background: #141824; padding: 12px 14px; color: #b6bdd0; font-size: 12.5px; }
+  .note b { color: #e7eaf3; }
+  .note code { color: #9dc4ff; }
+  @media (max-width: 860px) { .phone { width: 100%; height: min(852px, 82vh); } }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← 返回仓库索引</a>
+<h1>大肥鱼 1.02.95 · 可交互 HTML 演示</h1>
+<p class="meta">App 里 12 个真实的 WebView 页面（assets 原文件，未改样式）+ bridge.js 桥桩。打开后走真实流程：启动页 2 秒 → 公益广告 6 秒 → 主页；页签、设置项、二级页、弹窗都能点。</p>
+
+<div class="wrap">
+  <div class="phone">
+    <iframe src="main_ui.html" title="大肥鱼 · 主页（可交互）" allow="autoplay"></iframe>
+  </div>
+
+  <div class="side">
+    <a class="cta" href="main_ui.html">全屏打开主界面 ↗</a>
+
+    <h2>主页面</h2>
+    <ul>
+      <li><a href="main_ui.html"><b>main_ui.html · 主页</b><span>启动页 → 公益广告 → 主页；主页 / DeepSeek / 设置 三个页签；设置里的「主题设置」等入口可点</span></a></li>
+      <li><a href="theme_settings.html"><b>theme_settings.html · 主题与壁纸</b><span>默认 / 自定义壁纸、遮盖强度、主页语音 / 启动页 / 公益广告 / 公告 四个开关</span></a></li>
+      <li><a href="float_menu.html"><b>float_menu.html · 悬浮菜单</b><span>瞄准 / 触发 / 模型 / 系统 四个页签（含自动调参、陀螺仪）</span></a></li>
+    </ul>
+
+    <h2>弹窗（9 个）</h2>
+    <ul>
+      <li><a href="dialog_permission.html"><b>dialog_permission.html</b><span>权限 / root 与悬浮窗引导</span></a></li>
+      <li><a href="dialog_model_picker.html"><b>dialog_model_picker.html</b><span>模型选择</span></a></li>
+      <li><a href="dialog_import_model.html"><b>dialog_import_model.html</b><span>导入模型</span></a></li>
+      <li><a href="dialog_update.html"><b>dialog_update.html</b><span>检查更新</span></a></li>
+      <li><a href="dialog_notice.html"><b>dialog_notice.html</b><span>公告</span></a></li>
+      <li><a href="dialog_changelog.html"><b>dialog_changelog.html</b><span>更新日志</span></a></li>
+      <li><a href="dialog_manual.html"><b>dialog_manual.html</b><span>使用手册</span></a></li>
+      <li><a href="dialog_device_info.html"><b>dialog_device_info.html</b><span>设备信息</span></a></li>
+      <li><a href="dialog_acknowledgements.html"><b>dialog_acknowledgements.html</b><span>致谢 / 开源许可</span></a></li>
+    </ul>
+
+    <h2>桥桩说明（bridge.js）</h2>
+    <div class="note">
+      <p style="margin:0 0 8px">APP 里的原生桥（<code>YoloTouchHelpApp</code>、<code>ThemeHost</code>、<code>FloatMenuHost</code>、各 <code>*Host</code>）由 <code>bridge.js</code> 顶替：</p>
+      <p style="margin:0 0 8px">· 有对应页面的方法（<code>openThemeSettings</code> / <code>openNotice</code> / <code>showModelPicker</code> …）会真的跳到那一页；每页左上角有 <b>‹ 返回</b>，<b>Esc</b> 也回主页。</p>
+      <p style="margin:0 0 8px">· 原生专属的方法（自瞄开关、导出/导入配置、退出程序、打开 Telegram …）在页内 toast 提示「原生专属」，不假装成功。</p>
+      <p style="margin:0">· 主页露出时播同一份 <code>voice_welcome.mp3</code>（5.04 秒），右上角有 🔊/⏹ 语音胶囊；浏览器拦自动播放时点一下即可播。设置落在 <code>localStorage</code>。</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

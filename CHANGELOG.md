@@ -21,6 +21,7 @@
   `KalmanTracker.kt`、`BezierMover.kt`、`TriggerController.kt`、`AutoTuner.kt`、`DeltaClasses.kt`
 - `algorithms/notes/aimcontroller_dump.txt`：`AimController` 11 个方法的指令级 dump
 - `.nojekyll`：让 GitHub Pages 原样发布（不套 Jekyll 过滤）
+- `demos/dafeiyu-app/`：大肥鱼 1.02.95 可交互 HTML 演示——App 的 12 个真实 WebView 页面（`main_ui` / `theme_settings` / `float_menu` / 9 个 `dialog_*`）+ 演示版桥桩 `bridge.js`，启动页 → 公益广告 → 主页的完整流程、页签与二级页、弹窗、悬浮菜单四页签都能真点，欢迎语音可播，`‹ 返回` / Esc 回主页
 - `demos/ui-shots/`：大肥鱼 1.02.95 全部界面样式图鉴（21 张 2× PNG + `index.png` 联系表 + `index.html` + `voice_welcome.mp3`），由 App 真实 WebView 页面渲染而来
 
 ### 变更
