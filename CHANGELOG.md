@@ -2,6 +2,26 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [1.1.0] - 2026-12-23
+
+### 新增
+
+- `models/`：11 个 TFLite 推理模型（合计 109.80 MiB）+ `models.json` 注册表
+- `algorithms/`：应用自有代码 501 个 smali（`com.yolotouchhelp.aimbot`）+ `notes/` 指令级 dump
+  （KalmanObjectTracker / BezierMover / GyroController / UinputInjector）
+- `root/`：root daemon 行协议 dump、内核驱动 `aim_touch` 源码与构建脚本、`patch_root_only.py`、
+  `libroot_daemon.so`、第二套 root 方案说明
+- `demos/`：5 个自包含 HTML 演示（FPS 瞄准可视化、WebGL 悬浮窗、Three.js 算法实测、干员图鉴）
+  + `ui-preview/` 12 个悬浮窗/面板样式预览
+- `docs/`：`REPORT.md` 逆向报告、`ASSETS.md` 清单
+
+### 变更
+
+- README 改写仓库组成与目录树，补充「逆向分析产物」一节
+- README 许可段落改为 MIT（指向 `LICENSE`），注明逆向产物不在 MIT 覆盖范围
+- `.gitattributes` 为 `*.tflite`、`*.so` 增加二进制属性
+- `package.json` 版本升到 1.1.0
+
 ## [1.0.0] - 2026-12-23
 
 ### 新增

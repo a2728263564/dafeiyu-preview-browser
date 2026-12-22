@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>APK 工程 · 悬浮窗样式</title>
+<style>html,body{margin:0;background:#eef3fb}canvas{display:block;max-width:100%}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const W=1465,H=825,S=2;
+const cv=document.getElementById('c');cv.width=W*S;cv.height=H*S;
+const x=cv.getContext('2d');x.scale(S,S);
+const FONT='-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+const MONO='ui-monospace,"SF Mono",Menlo,monospace';
+function rr(x0,y0,w,h,r){x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath();}
+function fillRR(x0,y0,w,h,r,fill,stroke,lw){rr(x0,y0,w,h,r);if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1;x.stroke();}}
+function txt(s,px,py,size,color,weight,align,font,bs){x.font=(weight||'500')+' '+size+'px '+(font||FONT);x.textAlign=align||'left';x.textBaseline='alphabetic';if(bs){x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=bs;x.shadowOffsetY=1;}x.fillStyle=color;x.fillText(s,px,py);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;}
+
+/* ───── 游戏场景背景 ───── */
+let g=x.createLinearGradient(0,0,0,470);g.addColorStop(0,'#6da8ea');g.addColorStop(.7,'#b7d5f5');g.addColorStop(1,'#dcebfb');
+x.fillStyle=g;x.fillRect(0,0,W,480);
+// 云
+x.fillStyle='rgba(255,255,255,.55)';
+for(const [cx,cy,rw,rh] of [[210,120,90,22],[260,110,60,20],[1000,95,110,24],[1080,105,70,18],[560,70,70,16]]){x.beginPath();x.ellipse(cx,cy,rw,rh,0,0,6.283);x.fill();}
+// 远山
+x.fillStyle='#9cbac9';x.beginPath();x.moveTo(0,430);x.bezierCurveTo(180,360,320,400,480,395);x.bezierCurveTo(650,390,760,340,920,385);x.bezierCurveTo(1080,430,1300,380,1465,420);x.lineTo(1465,520);x.lineTo(0,520);x.closePath();x.fill();
+x.fillStyle='#8aa9b6';x.beginPath();x.moveTo(0,470);x.bezierCurveTo(260,420,440,455,640,440);x.bezierCurveTo(880,420,1120,465,1465,445);x.lineTo(1465,560);x.lineTo(0,560);x.closePath();x.fill();
+// 草地
+g=x.createLinearGradient(0,440,0,H);g.addColorStop(0,'#a7c98f');g.addColorStop(.45,'#92b67d');g.addColorStop(1,'#77996a');
+x.fillStyle=g;x.beginPath();x.moveTo(0,470);x.bezierCurveTo(300,430,560,485,820,462);x.bezierCurveTo(1080,440,1280,486,1465,456);x.lineTo(1465,H);x.lineTo(0,H);x.closePath();x.fill();
+// 草地光影
+x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.ellipse(380,620,320,70,-.08,0,6.283);x.fill();
+x.fillStyle='rgba(40,70,40,.08)';x.beginPath();x.ellipse(1050,740,430,80,-.05,0,6.283);x.fill();
+// 树
+function tree(tx,ty,s){x.fillStyle='#5a4630';x.fillRect(tx-4*s,ty-6*s,8*s,40*s);x.fillStyle='#3f6e42';for(const [dx,dy,r] of [[0,-62,36],[0,-30,42],[-22,-42,26],[22,-44,26]]){x.beginPath();x.arc(tx+dx*s,ty+dy*s,r*s,0,6.283);x.fill();}x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.arc(tx+8*s,ty-58*s,22*s,0,6.283);x.fill();}
+tree(60,520,1.1);tree(700,505,.9);tree(1420,500,1.25);
+// 房子
+x.fillStyle='#cfc8ba';x.fillRect(96,352,180,150);x.fillStyle='#b5ada0';x.fillRect(96,352,58,150);x.fillStyle='#7d6d68';x.beginPath();x.moveTo(82,356);x.lineTo(186,290);x.lineTo(292,356);x.closePath();x.fill();x.fillStyle='#8fa5bb';x.fillRect(190,418,44,44);x.fillStyle='#a9c5de';x.fillRect(198,426,28,28);x.fillStyle='#7b5f4f';x.fillRect(130,430,40,72);
+/* 敌人（简化人形） */
+function soldier(cx,foot,h,shirt,pants){const hd=h*.15,tw=h*.22;x.fillStyle=pants;x.fillRect(cx-tw*.34,foot-h*.46,tw*.30,h*.46);x.fillRect(cx+tw*.04,foot-h*.46,tw*.30,h*.46);x.fillStyle=shirt;fillRR(cx-tw*.52,foot-h*.80,tw*1.04,h*.36,6,'#7d8b6a');x.fillStyle='rgba(0,0,0,.18)';x.fillRect(cx+tw*.12,foot-h*.78,tw*.30,h*.30);x.fillStyle='#c9a98c';x.beginPath();x.arc(cx,foot-h*.87,hd*.52,0,6.283);x.fill();x.fillStyle='#4d5b46';x.beginPath();x.arc(cx,foot-h*.89,hd*.56,Math.PI,0);x.fill();x.fillStyle='#3b3f44';x.fillRect(cx+tw*.15,foot-h*.62,26,5);}
+soldier(238,612,152,'','#55654a');
+soldier(448,636,168,'','#4c5b55');
+soldier(626,626,150,'','#5b6046');
+function det(x0,y0,x1,y1,col,label){x.strokeStyle=col;x.lineWidth=2.5;x.strokeRect(x0,y0,x1-x0,y1-y0);const w=x.measureText?0:0;x.font='700 12px '+FONT;const tw=x.measureText(label).width+14;x.fillStyle=col;x.fillRect(x0,y0-22,tw,20);x.fillStyle='#fff';x.textAlign='left';x.fillText(label,x0+7,y0-7);}
+x.font='700 12px '+FONT;
+det(200,438,278,616,'#e8453c','红狼 91%');
+det(412,458,486,640,'#2fae74','干员 84%');
+det(594,466,660,630,'#2fae74','bot 78%');
+// 锁定点
+x.fillStyle='#ff3b30';x.beginPath();x.arc(238,466,5,0,6.283);x.fill();
+// 屏幕中心准星
+const CX=W/2,CY=H/2;
+x.strokeStyle='rgba(232,69,60,.95)';x.lineWidth=2;
+x.beginPath();x.arc(CX,CY,14,0,6.283);x.stroke();
+x.fillStyle='#e8453c';x.fillRect(CX-1,CY-20,2,14);x.fillRect(CX-1,CY+6,2,14);x.fillRect(CX-20,CY-1,14,2);x.fillRect(CX+6,CY-1,14,2);
+x.beginPath();x.arc(CX,CY,2.2,0,6.283);x.fill();
+// 瞄准虚线（中心 → 锁定目标）
+x.strokeStyle='rgba(90,160,255,.65)';x.lineWidth=2;x.setLineDash([9,8]);x.beginPath();x.moveTo(CX,CY);x.lineTo(238,466);x.stroke();x.setLineDash([]);
+/* 开火键触摸点 86% · 72% */
+const FKX=W*.86,FKY=H*.72;
+x.fillStyle='rgba(232,69,60,.30)';x.beginPath();x.arc(FKX,FKY,44,0,6.283);x.fill();
+x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.setLineDash([9,7]);x.beginPath();x.arc(FKX,FKY,44,0,6.283);x.stroke();x.setLineDash([]);
+x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(FKX-30,FKY);x.lineTo(FKX+30,FKY);x.moveTo(FKX,FKY-30);x.lineTo(FKX,FKY+30);x.stroke();
+x.font='800 12px '+FONT;const flw=x.measureText('开火键').width+16;x.fillStyle='rgba(180,30,25,.88)';fillRR(FKX-flw/2,FKY-11,flw,22,11,'rgba(180,30,25,.88)');txt('开火键',FKX,FKY+4.5,12,'#fff','800','center');
+txt('自动开火 = 定时点击此坐标',FKX+62,FKY-4,12,'#fff','700','left',FONT,5);
+txt('input tap 86% · 72%（可调）',FKX+62,FKY+14,12,'#fff','700','left',FONT,5);
+
+/* ───── 横屏悬浮窗（按 ScreenPreviewLandscape.kt 还原）───── */
+const u=1.12;
+const AIM=['AI瞄准：开|225,238,252','瞄头|225,238,252','锁定:关|235,242,250','目标:任意|235,242,250','灵敏 1.0x|235,242,250','间隔 120ms|235,242,250','跟枪|235,242,250','置信 50%|235,242,250','部位框:开|250,244,225','全局锁:开|220,240,245','开火锁:关|235,242,250','自动开火:开|245,238,228','开火|250,235,235','取点 86·72|228,240,252'];
+const MODEL=['多模型:开|245,238,228','切换模型|235,242,250','导入模型|230,238,250','扫描模型|220,240,245'];
+const TRAIN=['标注训练|230,238,250','端上训练|220,240,245','样本过滤:开|235,242,250','清空样本|250,235,235','导出数据集|228,240,252','写标注到sdcard|220,240,245','从sdcard同步|228,240,252','识别:开|225,242,245','标注:红狼|250,244,225','清BOT|250,235,235'];
+const btnH=22*u,btnGap=2.4,colW=108*u,colGap=4*u,padCP=6*u;
+const colTitleH=16, padTop=5*u, padBot=5*u;
+const aimH=padTop+colTitleH+AIM.length*(btnH+btnGap)+padBot;
+const modelH=padTop+colTitleH+18+MODEL.length*(btnH+btnGap)+padBot;
+const trainH=padTop+colTitleH+TRAIN.length*(btnH+btnGap)+40+padBot;
+const leftW=272*u, rightW=colW*3+colGap*2;
+const PW=leftW+rightW+8, PH=Math.max(aimH,leftW?0:0, modelH, trainH)+1;
+const PX=W-PW-26, PY=26;
+// 阴影 + 面板
+x.save();x.shadowColor='rgba(20,55,110,.30)';x.shadowBlur=26;x.shadowOffsetY=10;
+fillRR(PX,PY,PW,PH,18*u,'rgba(255,255,255,.86)');x.restore();
+fillRR(PX,PY,PW,PH,18*u,null,'rgba(150,190,235,.95)',2);
+// 高光
+x.save();rr(PX,PY,PW,PH,18*u);x.clip();const hg=x.createLinearGradient(PX,PY,PX+300,PY+PH);hg.addColorStop(0,'rgba(255,255,255,.55)');hg.addColorStop(.4,'rgba(255,255,255,.08)');hg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hg;x.fillRect(PX,PY,PW,PH);x.restore();
+
+const LX=PX+6*u, LY=PY+5*u;
+// 标题栏
+const TBarW=leftW-12*u, TBarH=32*u;
+x.save();rr(PX,PY,PW,PH,18*u);x.clip();
+x.fillStyle='#589eeb';fillRR(LX,LY,TBarW,TBarH,18*u,'#5f9fee');
+x.fillStyle='rgba(255,255,255,.14)';x.fillRect(LX,LY,TBarW,TBarH*.5);
+x.restore();
+// 折叠箭头
+txt('▶',LX+9*u,LY+TBarH*.66,13*u,'#fff','700');
+// 状态绿点
+x.fillStyle='#5ae682';x.beginPath();x.arc(LX+34*u,LY+TBarH/2,3.6*u,0,6.283);x.fill();
+// 名称（未选干员时头像 GONE，与默认状态一致）
+txt('VisionDetector',LX+44*u,LY+TBarH*.64,10.8*u,'#fff','700');
+// 状态
+txt('Shizuku ✓ · 注入开',LX+TBarW-30*u,LY+TBarH*.62,9.2*u,'#e6ffeb','500','right',MONO);
+txt('▢',LX+TBarW-8*u,LY+TBarH*.64,12*u,'#fff','700','right');
+
+// 实时画面预览
+const PVX=LX, PVY=LY+TBarH+4*u, PVW=260*u, PVH=150*u;
+x.save();rr(PVX,PVY,PVW,PVH,10*u);x.clip();
+let pg=x.createLinearGradient(0,PVY,0,PVY+PVH);pg.addColorStop(0,'#8ebce9');pg.addColorStop(.48,'#cfe3f8');pg.addColorStop(.52,'#93b67f');pg.addColorStop(1,'#73945f');
+x.fillStyle=pg;x.fillRect(PVX,PVY,PVW,PVH);
+x.fillStyle='#86a9b8';x.beginPath();x.moveTo(PVX,PVY+PVH*.5);x.bezierCurveTo(PVX+PVW*.28,PVY+PVH*.4,PVX+PVW*.55,PVY+PVH*.5,PVX+PVW*.8,PVY+PVH*.42);x.lineTo(PVX+PVW,PVY+PVH*.48);x.lineTo(PVX+PVW,PVY+PVH*.56);x.lineTo(PVX,PVY+PVH*.56);x.closePath();x.fill();
+// 预览中的检测框
+x.strokeStyle='#2fae74';x.lineWidth=1.8;x.strokeRect(PVX+PVW*.30,PVY+PVH*.34,PVW*.10,PVH*.30);x.strokeRect(PVX+PVW*.63,PVY+PVH*.38,PVW*.09,PVH*.26);
+x.strokeStyle='#e8453c';x.lineWidth=2.2;x.strokeRect(PVX+PVW*.44,PVY+PVH*.28,PVW*.11,PVH*.36);
+x.fillStyle='rgba(232,69,60,.92)';x.fillRect(PVX+PVW*.44,PVY+PVH*.28-13,42,13);txt('红狼 91%',PVX+PVW*.44+3,PVY+PVH*.28-3,7.5,'#fff','700');
+// 预览准星
+x.strokeStyle='rgba(232,69,60,.9)';x.lineWidth=1.4;x.beginPath();x.moveTo(PVX+PVW/2-6,PVY+PVH/2);x.lineTo(PVX+PVW/2+6,PVY+PVH/2);x.moveTo(PVX+PVW/2,PVY+PVH/2-6);x.lineTo(PVX+PVW/2,PVY+PVH/2+6);x.stroke();
+x.restore();
+fillRR(PVX,PVY,PVW,PVH,10*u,null,'rgba(170,200,235,.95)',1);
+// 统计
+x.font='500 '+(9.2*u)+'px '+MONO;
+const st1='FPS 60 · 12ms · 目标 3 · 跟枪128 · 开火24';
+const st2='推断击杀3 · 已锁定 红狼 91%';
+txt(st1,PVX+4*u,PVY+PVH+15*u,9.2*u,'#286ebe','500','left',MONO);
+txt(st2,PVX+4*u,PVY+PVH+28*u,9.2*u,'#286ebe','500','left',MONO);
+txt('Shizuku ✓ · 触摸注入可用',PVX+4*u,PVY+PVH+42*u,8.2*u,'#5b8bc4','500','left',MONO);
+
+// 右列
+let cx=PX+leftW+4*u, cy=PY+5*u;
+function drawCol(title,titleY,items,labelTop,labelBottom){
+  const h=padTop+colTitleH+(labelTop?18:0)+items.length*(btnH+btnGap)+(labelBottom?38:0)+padBot;
+  fillRR(cx,cy,colW,h,10*u,'rgba(255,255,255,.62)','rgba(170,205,238,.95)',1);
+  x.font='700 '+(9.5*u)+'px '+FONT;x.fillStyle='#1e5aaa';x.textAlign='left';x.fillText('▸ '+title,cx+padCP,cy+padTop+10*u);
+  let by=cy+padTop+colTitleH;
+  if(labelTop){txt(labelTop,cx+padCP,by+12*u,8.8*u,'#1e5aaa','600');by+=18;}
+  for(const it of items){const [t,c]=it.split('|');const [r,g2,b]=c.split(',');fillRR(cx+padCP,by,colW-padCP*2,btnH,6*u,'rgb('+r+','+g2+','+b+')','rgba(140,185,230,.95)',1);txt(t,cx+colW/2,by+btnH*.67,9.5*u,'#1e5aaa','600','center');by+=btnH+btnGap;}
+  if(labelBottom){txt('样本 24 · 已训练',cx+padCP,by+13*u,8.8*u,'#2864b4','500','left',MONO);txt('数据集 18 张 · 1.2MB',cx+padCP,by+27*u,8.8*u,'#2864b4','500','left',MONO);}
+  cx+=colW+colGap;
+}
+drawCol('AIM · 自动瞄准',0,AIM,null,null);
+drawCol('MODEL · 模型',0,MODEL,'启用：yolo11n',null);
+drawCol('TRAIN · 训练 / BOT',0,TRAIN,null,'');
+// 调整把手（右下角）
+const RH=22*u;
+fillRR(PX+PW-RH-3,PY+PH-RH-3,RH,RH,4*u,'rgba(255,255,255,.85)','rgba(90,150,220,.95)',1.2);
+x.strokeStyle='#468cdc';x.lineWidth=2;
+for(let i=0;i<3;i++){x.beginPath();x.moveTo(PX+PW-6-i*5*u,PY+PH-6);x.lineTo(PX+PW-6,PY+PH-6-i*5*u);x.stroke();}
+// 折叠小条（右下角显示示例，仅为毛玻璃小条样式）
+// 注释
+txt('APK 工程包 · 横屏悬浮窗样式（按 ScreenPreviewLandscape.kt 配色与布局还原，非真机截图）',24,H-22,13,'#fff','700','left',FONT,6);
+txt('白蓝玻璃 · 圆角卡片 · 左侧实时画面 + 右侧 AIM / MODEL / TRAIN 三栏',24,H-44,11.5,'rgba(255,255,255,.92)','600','left',FONT,5);
+
+window.__render=function(){ /* placeholder */ };
+</script></body></html>

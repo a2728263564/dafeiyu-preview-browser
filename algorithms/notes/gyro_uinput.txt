@@ -1,0 +1,848 @@
+
+==== Lcom/yolotouchhelp/aimbot/injector/GyroController;
+--- $r8$lambda$0fp6gMT-GZuXvyFB8p6P55bztro (Ljava/lang/Process;)V
+   #00 invoke-static        v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->connectShell$lambda$1(Ljava/lang/Process;)V
+   #01 return-void          
+--- <clinit> ()V
+   #00 new-instance         v0, Lcom/yolotouchhelp/aimbot/injector/GyroController$Companion;
+   #01 const/4              v1, 0
+   #02 invoke-direct        v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+   #03 sput-object          v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->Companion Lcom/yolotouchhelp/aimbot/injector/GyroController$Companion;
+   #04 return-void          
+--- <init> ()V
+   #00 invoke-direct        v1, Ljava/lang/Object;-><init>()V
+   #01 new-instance         v0, Ljava/lang/Object;
+   #02 invoke-direct        v0, Ljava/lang/Object;-><init>()V
+   #03 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->ioLock Ljava/lang/Object;
+   #04 const-string         v0, ''
+   #05 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #06 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->targetPackage Ljava/lang/String;
+   #07 new-instance         v0, Ljava/lang/Object;
+   #08 invoke-direct        v0, Ljava/lang/Object;-><init>()V
+   #09 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+   #10 const/high16         v0, 17633 # [1800.0]
+   #11 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->maxDegPerSec F
+   #12 const                v0, 1028443341 # [0.05000000074505806]
+   #13 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->deadbandDeg F
+   #14 const                v0, 1031127695 # [0.05999999865889549]
+   #15 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->degPerPx F
+   #16 const/high16         v0, 16256 # [1.0]
+   #17 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->gain F
+   #18 return-void          
+--- closeShell ()V
+   #00 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #01 if-eqz               v0, +5
+   #02 invoke-virtual       v0, Ljava/io/OutputStream;->close()V
+   #03 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->reader Ljava/io/BufferedReader;
+   #04 if-eqz               v0, +5
+   #05 invoke-virtual       v0, Ljava/io/BufferedReader;->close()V
+   #06 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->process Ljava/lang/Process;
+   #07 if-eqz               v0, +5
+   #08 invoke-virtual       v0, Ljava/lang/Process;->destroy()V
+   #09 const/4              v0, 0
+   #10 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #11 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->reader Ljava/io/BufferedReader;
+   #12 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->process Ljava/lang/Process;
+   #13 const/4              v0, 0
+   #14 iput-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->shellReady Z
+   #15 return-void          
+--- connectShell (Ljava/lang/String;)Z
+   #00 const-string         v0, 'GyroController'
+   #01 const-string         v1, 'daemon 首行不是 READY: '
+   #02 const-string         v2, 'exec '
+   #03 iget-boolean         v3, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->shellReady Z
+   #04 const/4              v4, 1
+   #05 if-eqz               v3, +3
+   #06 return               v4
+   #07 const/4              v3, 0
+   #08 new-instance         v5, Ljava/lang/ProcessBuilder;
+   #09 new-array            v6, v4, [Ljava/lang/String;
+   #10 const-string         v7, 'su'
+   #11 aput-object          v7, v6, v3
+   #12 invoke-direct        v5, v6, Ljava/lang/ProcessBuilder;-><init>([Ljava/lang/String;)V
+   #13 invoke-virtual       v5, v3, Ljava/lang/ProcessBuilder;->redirectErrorStream(Z)Ljava/lang/ProcessBuilder;
+   #14 invoke-virtual       v5, Ljava/lang/ProcessBuilder;->start()Ljava/lang/Process;
+   #15 move-result-object   v5
+   #16 iput-object          v5, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->process Ljava/lang/Process;
+   #17 invoke-virtual       v5, Ljava/lang/Process;->getOutputStream()Ljava/io/OutputStream;
+   #18 move-result-object   v6
+   #19 iput-object          v6, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #20 new-instance         v6, Ljava/io/BufferedReader;
+   #21 new-instance         v7, Ljava/io/InputStreamReader;
+   #22 invoke-virtual       v5, Ljava/lang/Process;->getInputStream()Ljava/io/InputStream;
+   #23 move-result-object   v8
+   #24 invoke-direct        v7, v8, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;)V
+   #25 check-cast           v7, Ljava/io/Reader;
+   #26 invoke-direct        v6, v7, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+   #27 iput-object          v6, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->reader Ljava/io/BufferedReader;
+   #28 iget-object          v6, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #29 invoke-static        v6, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #30 new-instance         v7, Ljava/lang/StringBuilder;
+   #31 invoke-direct        v7, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #32 invoke-virtual       v7, v10, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #33 move-result-object   v10
+   #34 const-string         v2, '\n'
+   #35 invoke-virtual       v10, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #36 move-result-object   v10
+   #37 invoke-virtual       v10, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #38 move-result-object   v10
+   #39 sget-object          v2, Lkotlin/text/Charsets;->UTF_8 Ljava/nio/charset/Charset;
+   #40 invoke-virtual       v10, v2, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+   #41 move-result-object   v10
+   #42 const-string         v2, 'getBytes(...)'
+   #43 invoke-static        v10, v2, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object; Ljava/lang/String;)V
+   #44 invoke-virtual       v6, v10, Ljava/io/OutputStream;->write([B)V
+   #45 iget-object          v10, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #46 invoke-static        v10, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #47 invoke-virtual       v10, Ljava/io/OutputStream;->flush()V
+   #48 new-instance         v10, Ljava/lang/Thread;
+   #49 new-instance         v2, Lcom/yolotouchhelp/aimbot/injector/GyroController$$ExternalSyntheticLambda0;
+   #50 invoke-direct        v2, v5, Lcom/yolotouchhelp/aimbot/injector/GyroController$$ExternalSyntheticLambda0;-><init>(Ljava/lang/Process;)V
+   #51 const-string         v5, 'gyro-stderr'
+   #52 invoke-direct        v10, v2, v5, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable; Ljava/lang/String;)V
+   #53 invoke-virtual       v10, Ljava/lang/Thread;->start()V
+   #54 iget-object          v10, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->reader Ljava/io/BufferedReader;
+   #55 invoke-static        v10, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #56 invoke-virtual       v10, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+   #57 move-result-object   v10
+   #58 const-string         v2, 'READY'
+   #59 invoke-static        v10, v2, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object; Ljava/lang/Object;)Z
+   #60 move-result          v2
+   #61 if-nez               v2, +16
+   #62 new-instance         v2, Ljava/lang/StringBuilder;
+   #63 invoke-direct        v2, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #64 invoke-virtual       v2, v10, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #65 move-result-object   v10
+   #66 invoke-virtual       v10, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #67 move-result-object   v10
+   #68 invoke-static        v0, v10, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #69 invoke-direct        v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->closeShell()V
+   #70 return               v3
+   #71 iput-boolean         v4, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->shellReady Z
+   #72 const-string         v10, '独立的 gyro daemon 已连接'
+   #73 invoke-static        v0, v10, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #74 return               v4
+   #75 move-exception       v10
+   #76 invoke-virtual       v10, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+   #77 move-result-object   v10
+   #78 new-instance         v1, Ljava/lang/StringBuilder;
+   #79 const-string         v2, '连接 root 失败: '
+   #80 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #81 invoke-virtual       v1, v10, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #82 move-result-object   v10
+   #83 invoke-virtual       v10, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #84 move-result-object   v10
+   #85 invoke-static        v0, v10, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #86 invoke-direct        v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->closeShell()V
+   #87 return               v3
+--- connectShell$lambda$1 (Ljava/lang/Process;)V
+   #00 new-instance         v0, Ljava/io/BufferedReader;
+   #01 new-instance         v1, Ljava/io/InputStreamReader;
+   #02 invoke-virtual       v5, Ljava/lang/Process;->getErrorStream()Ljava/io/InputStream;
+   #03 move-result-object   v5
+   #04 invoke-direct        v1, v5, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;)V
+   #05 check-cast           v1, Ljava/io/Reader;
+   #06 invoke-direct        v0, v1, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+   #07 check-cast           v0, Ljava/io/Closeable;
+   #08 move-object          v5, v0
+   #09 check-cast           v5, Ljava/io/BufferedReader;
+   #10 invoke-virtual       v5, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+   #11 move-result-object   v1
+   #12 if-nez               v1, +9
+   #13 sget-object          v5, Lkotlin/Unit;->INSTANCE Lkotlin/Unit;
+   #14 const/4              v5, 0
+   #15 invoke-static        v0, v5, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable; Ljava/lang/Throwable;)V
+   #16 return-void          
+   #17 const-string         v2, 'GyroController'
+   #18 new-instance         v3, Ljava/lang/StringBuilder;
+   #19 invoke-direct        v3, Ljava/lang/StringBuilder;-><init>()V
+   #20 const-string         v4, 'daemon> '
+   #21 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #22 move-result-object   v3
+   #23 invoke-virtual       v3, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #24 move-result-object   v1
+   #25 invoke-virtual       v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #26 move-result-object   v1
+   #27 invoke-static        v2, v1, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #28 goto                 -25
+   #29 move-exception       v5
+   #30 throw                v5
+   #31 move-exception       v1
+   #32 invoke-static        v0, v5, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable; Ljava/lang/Throwable;)V
+   #33 throw                v1
+   #34 return-void          
+--- exec (Ljava/lang/String;)Ljava/lang/String;
+   #00 const-string         v0, 'exec 失败('
+   #01 iget-boolean         v1, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->shellReady Z
+   #02 const/4              v2, 0
+   #03 if-nez               v1, +3
+   #04 return-object        v2
+   #05 iget-object          v1, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->ioLock Ljava/lang/Object;
+   #06 monitor-enter        v1
+   #07 iget-object          v3, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #08 invoke-static        v3, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #09 new-instance         v4, Ljava/lang/StringBuilder;
+   #10 invoke-direct        v4, Ljava/lang/StringBuilder;-><init>()V
+   #11 invoke-virtual       v4, v7, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #12 move-result-object   v4
+   #13 const-string         v5, '\n'
+   #14 invoke-virtual       v4, v5, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #15 move-result-object   v4
+   #16 invoke-virtual       v4, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #17 move-result-object   v4
+   #18 sget-object          v5, Lkotlin/text/Charsets;->UTF_8 Ljava/nio/charset/Charset;
+   #19 invoke-virtual       v4, v5, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+   #20 move-result-object   v4
+   #21 const-string         v5, 'getBytes(...)'
+   #22 invoke-static        v4, v5, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object; Ljava/lang/String;)V
+   #23 invoke-virtual       v3, v4, Ljava/io/OutputStream;->write([B)V
+   #24 iget-object          v3, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->stdin Ljava/io/OutputStream;
+   #25 invoke-static        v3, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #26 invoke-virtual       v3, Ljava/io/OutputStream;->flush()V
+   #27 iget-object          v3, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->reader Ljava/io/BufferedReader;
+   #28 invoke-static        v3, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #29 invoke-virtual       v3, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+   #30 move-result-object   v2
+   #31 goto                 +27
+   #32 move-exception       v6
+   #33 goto                 +27
+   #34 move-exception       v3
+   #35 const-string         v4, 'GyroController'
+   #36 invoke-virtual       v3, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+   #37 move-result-object   v3
+   #38 new-instance         v5, Ljava/lang/StringBuilder;
+   #39 invoke-direct        v5, v0, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #40 invoke-virtual       v5, v7, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #41 move-result-object   v7
+   #42 const-string         v0, '): '
+   #43 invoke-virtual       v7, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #44 move-result-object   v7
+   #45 invoke-virtual       v7, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #46 move-result-object   v7
+   #47 invoke-virtual       v7, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #48 move-result-object   v7
+   #49 invoke-static        v4, v7, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #50 const/4              v7, 0
+   #51 iput-boolean         v7, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->shellReady Z
+   #52 monitor-exit         v1
+   #53 return-object        v2
+   #54 monitor-exit         v1
+   #55 throw                v6
+--- mapShm ()Ljava/nio/MappedByteBuffer;
+   #00 const/4              v8, 0
+   #01 new-instance         v0, Ljava/io/RandomAccessFile;
+   #02 const-string         v1, '/data/local/tmp/.gyro_aim.bin'
+   #03 const-string         v2, 'rw'
+   #04 invoke-direct        v0, v1, v2, Ljava/io/RandomAccessFile;-><init>(Ljava/lang/String; Ljava/lang/String;)V
+   #05 move-object          v1, v0
+   #06 check-cast           v1, Ljava/io/Closeable;
+   #07 move-object          v0, v1
+   #08 check-cast           v0, Ljava/io/RandomAccessFile;
+   #09 invoke-virtual       v0, Ljava/io/RandomAccessFile;->getChannel()Ljava/nio/channels/FileChannel;
+   #10 move-result-object   v2
+   #11 sget-object          v3, Ljava/nio/channels/FileChannel$MapMode;->READ_WRITE Ljava/nio/channels/FileChannel$MapMode;
+   #12 const-wide/16        v4, 0 # [0.0]
+   #13 const-wide/16        v6, 4096 # [4096.0]
+   #14 invoke-virtual/range v2 ... v7, Ljava/nio/channels/FileChannel;->map(Ljava/nio/channels/FileChannel$MapMode; J J)Ljava/nio/MappedByteBuffer;
+   #15 move-result-object   v0
+   #16 if-nez               v0, +6
+   #17 invoke-static        v1, v8, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable; Ljava/lang/Throwable;)V
+   #18 return-object        v8
+   #19 invoke-static        Ljava/nio/ByteOrder;->nativeOrder()Ljava/nio/ByteOrder;
+   #20 move-result-object   v2
+   #21 invoke-virtual       v0, v2, Ljava/nio/MappedByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+   #22 invoke-static        v1, v8, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable; Ljava/lang/Throwable;)V
+   #23 return-object        v0
+   #24 move-exception       v0
+   #25 move-object          v2, v0
+   #26 throw                v2
+   #27 move-exception       v0
+   #28 invoke-static        v1, v2, Lkotlin/io/CloseableKt;->closeFinally(Ljava/io/Closeable; Ljava/lang/Throwable;)V
+   #29 throw                v0
+   #30 move-exception       v0
+   #31 invoke-virtual       v0, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+   #32 move-result-object   v0
+   #33 new-instance         v1, Ljava/lang/StringBuilder;
+   #34 const-string         v2, 'mapShm: '
+   #35 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #36 invoke-virtual       v1, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #37 move-result-object   v0
+   #38 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #39 move-result-object   v0
+   #40 const-string         v1, 'GyroController'
+   #41 invoke-static        v1, v0, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #42 return-object        v8
+--- readPulseBits (Ljava/nio/MappedByteBuffer; I)F
+   #00 sget-object          v0, Lkotlin/jvm/internal/FloatCompanionObject;->INSTANCE Lkotlin/jvm/internal/FloatCompanionObject;
+   #01 invoke-virtual       v1, v2, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #02 move-result          v0
+   #03 invoke-static        v0, Ljava/lang/Float;->intBitsToFloat(I)F
+   #04 move-result          v0
+   #05 return               v0
+--- writePulseBits (Ljava/nio/MappedByteBuffer; I F)Ljava/nio/ByteBuffer;
+   #00 invoke-static        v3, Ljava/lang/Float;->floatToRawIntBits(F)I
+   #01 move-result          v0
+   #02 invoke-virtual       v1, v2, v0, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #03 move-result-object   v0
+   #04 return-object        v0
+--- clearPulse ()V
+   #00 iget-object          v0, v3, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v0, +3
+   #02 return-void          
+   #03 iget-object          v3, v3, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+   #04 monitor-enter        v3
+   #05 const/16             v1, 28
+   #06 const/4              v2, 0
+   #07 invoke-virtual       v0, v1, v2, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #08 const/16             v1, 32
+   #09 invoke-virtual       v0, v1, v2, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #10 const/16             v1, 36
+   #11 invoke-virtual       v0, v1, v2, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #12 monitor-exit         v3
+   #13 return-void          
+   #14 move-exception       v0
+   #15 monitor-exit         v3
+   #16 throw                v0
+--- getDeadbandDeg ()F
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->deadbandDeg F
+   #01 return               v0
+--- getDegPerPx ()F
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->degPerPx F
+   #01 return               v0
+--- getGain ()F
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->gain F
+   #01 return               v0
+--- getHookMode ()I
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->hookMode I
+   #01 return               v0
+--- getInjected ()Z
+   #00 iget-boolean         v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->injected Z
+   #01 return               v0
+--- getLastError ()Ljava/lang/String;
+   #00 iget-object          v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #01 return-object        v0
+--- getMaxDegPerSec ()F
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->maxDegPerSec F
+   #01 return               v0
+--- getTargetPackage ()Ljava/lang/String;
+   #00 iget-object          v0, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->targetPackage Ljava/lang/String;
+   #01 return-object        v0
+--- hitCount ()I
+   #00 iget-object          v1, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-eqz               v1, +9
+   #02 const/16             v0, 60
+   #03 invoke-virtual       v1, v0, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #04 move-result          v1
+   #05 return               v1
+   #06 const/4              v1, 0
+   #07 return               v1
+--- hookError ()I
+   #00 iget-object          v1, v1, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-eqz               v1, +9
+   #02 const/16             v0, 20
+   #03 invoke-virtual       v1, v0, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #04 move-result          v1
+   #05 return               v1
+   #06 const/16             v1, -99
+   #07 return               v1
+--- init (Ljava/lang/String; Ljava/lang/String; I Ljava/lang/String;)Z
+   #00 const-string         v0, 'daemonPath'
+   #01 invoke-static        v9, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+   #02 const-string         v0, 'shimPath'
+   #03 invoke-static        v10, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+   #04 const-string         v0, 'pkg'
+   #05 invoke-static        v12, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+   #06 iput                 v11, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->hookMode I
+   #07 iput-object          v12, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->targetPackage Ljava/lang/String;
+   #08 invoke-direct        v8, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->connectShell(Ljava/lang/String;)Z
+   #09 move-result          v9
+   #10 const/4              v0, 0
+   #11 if-nez               v9, +7
+   #12 const-string         v9, 'root 不可用'
+   #13 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #14 return               v0
+   #15 const-string         v9, 'GYRO_INIT'
+   #16 invoke-direct        v8, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->exec(Ljava/lang/String;)Ljava/lang/String;
+   #17 move-result-object   v9
+   #18 const-string         v1, 'GyroController'
+   #19 if-eqz               v9, +e7
+   #20 const-string         v2, 'OK'
+   #21 const/4              v3, 2
+   #22 const/4              v4, 0
+   #23 invoke-static        v9, v2, v0, v3, v4, Lkotlin/text/StringsKt;->startsWith$default(Ljava/lang/String; Ljava/lang/String; Z I Ljava/lang/Object;)Z
+   #24 move-result          v5
+   #25 const/4              v6, 1
+   #26 if-ne                v5, v6, +dc
+   #27 const-string         v9, 'GYRO_SEPOLICY'
+   #28 invoke-direct        v8, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->exec(Ljava/lang/String;)Ljava/lang/String;
+   #29 move-result-object   v9
+   #30 new-instance         v5, Ljava/lang/StringBuilder;
+   #31 const-string         v7, 'sepolicy: '
+   #32 invoke-direct        v5, v7, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #33 invoke-virtual       v5, v9, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #34 move-result-object   v9
+   #35 invoke-virtual       v9, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #36 move-result-object   v9
+   #37 invoke-static        v1, v9, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #38 if-ne                v11, v6, +12
+   #39 new-instance         v9, Ljava/lang/StringBuilder;
+   #40 const-string         v5, 'GYRO_INJECT_SYSTEM '
+   #41 invoke-direct        v9, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #42 invoke-virtual       v9, v10, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #43 move-result-object   v9
+   #44 invoke-virtual       v9, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #45 move-result-object   v9
+   #46 goto                 +28
+   #47 move-object          v9, v12
+   #48 check-cast           v9, Ljava/lang/CharSequence;
+   #49 invoke-static        v9, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+   #50 move-result          v9
+   #51 if-eqz               v9, +7
+   #52 const-string         v9, '未指定目标包名'
+   #53 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #54 return               v0
+   #55 new-instance         v9, Ljava/lang/StringBuilder;
+   #56 const-string         v5, 'GYRO_INJECT_PROC '
+   #57 invoke-direct        v9, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #58 invoke-virtual       v9, v12, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #59 move-result-object   v9
+   #60 const-string         v5, ' '
+   #61 invoke-virtual       v9, v5, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #62 move-result-object   v9
+   #63 invoke-virtual       v9, v10, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #64 move-result-object   v9
+   #65 invoke-virtual       v9, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #66 move-result-object   v9
+   #67 invoke-direct        v8, v9, Lcom/yolotouchhelp/aimbot/injector/GyroController;->exec(Ljava/lang/String;)Ljava/lang/String;
+   #68 move-result-object   v9
+   #69 new-instance         v10, Ljava/lang/StringBuilder;
+   #70 const-string         v5, 'inject: '
+   #71 invoke-direct        v10, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #72 invoke-virtual       v10, v9, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #73 move-result-object   v10
+   #74 invoke-virtual       v10, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #75 move-result-object   v10
+   #76 invoke-static        v1, v10, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #77 invoke-direct        v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapShm()Ljava/nio/MappedByteBuffer;
+   #78 move-result-object   v10
+   #79 iput-object          v10, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #80 if-eqz               v9, +5c
+   #81 invoke-static        v9, v2, v0, v3, v4, Lkotlin/text/StringsKt;->startsWith$default(Ljava/lang/String; Ljava/lang/String; Z I Ljava/lang/Object;)Z
+   #82 move-result          v10
+   #83 if-ne                v10, v6, +56
+   #84 iget-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #85 if-nez               v9, +c
+   #86 const-string         v9, '共享区 mmap 失败（SELinux 或权限）'
+   #87 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #88 iget-object          v8, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #89 invoke-static        v1, v8, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #90 return               v0
+   #91 iget-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #92 invoke-static        v9, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+   #93 invoke-virtual       v9, v0, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #94 move-result          v9
+   #95 const                v10, 1197035313 # [55631.19140625]
+   #96 if-eq                v9, v10, +9
+   #97 const-string         v9, '共享区 magic 不匹配'
+   #98 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #99 iput-object          v4, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #100 return               v0
+   #101 iget                 v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->maxDegPerSec F
+   #102 iget                 v10, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->deadbandDeg F
+   #103 iget                 v2, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->degPerPx F
+   #104 iget                 v3, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->gain F
+   #105 invoke-virtual       v8, v9, v10, v2, v3, Lcom/yolotouchhelp/aimbot/injector/GyroController;->injectCommandLine(F F F F)V
+   #106 invoke-virtual       v8, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->setEnabled(Z)V
+   #107 iput-boolean         v6, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->injected Z
+   #108 const-string         v9, ''
+   #109 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #110 new-instance         v8, Ljava/lang/StringBuilder;
+   #111 const-string         v9, 'gyro ready, mode='
+   #112 invoke-direct        v8, v9, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #113 invoke-virtual       v8, v11, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #114 move-result-object   v8
+   #115 const-string         v9, ' target='
+   #116 invoke-virtual       v8, v9, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #117 move-result-object   v8
+   #118 invoke-virtual       v8, v12, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #119 move-result-object   v8
+   #120 invoke-virtual       v8, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #121 move-result-object   v8
+   #122 invoke-static        v1, v8, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #123 return               v6
+   #124 if-eqz               v9, +c
+   #125 const-string         v10, 'ERR:'
+   #126 check-cast           v10, Ljava/lang/CharSequence;
+   #127 invoke-static        v9, v10, Lkotlin/text/StringsKt;->removePrefix(Ljava/lang/String; Ljava/lang/CharSequence;)Ljava/lang/String;
+   #128 move-result-object   v9
+   #129 if-nez               v9, +4
+   #130 const-string         v9, '注入无响应'
+   #131 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #132 return               v0
+   #133 new-instance         v10, Ljava/lang/StringBuilder;
+   #134 const-string         v11, 'GYRO_INIT 失败: '
+   #135 invoke-direct        v10, v11, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #136 invoke-virtual       v10, v9, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #137 move-result-object   v9
+   #138 invoke-virtual       v9, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #139 move-result-object   v9
+   #140 iput-object          v9, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #141 iget-object          v8, v8, Lcom/yolotouchhelp/aimbot/injector/GyroController;->lastError Ljava/lang/String;
+   #142 invoke-static        v1, v8, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #143 return               v0
+--- injectCommandLine (F F F F)V
+   #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v0, +3
+   #02 return-void          
+   #03 iget-object          v2, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+   #04 monitor-enter        v2
+   #05 const/16             v1, 44
+   #06 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+   #07 const/16             v3, 48
+   #08 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+   #09 const/16             v3, 52
+   #10 invoke-virtual       v0, v3, v5, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+   #11 const/16             v3, 56
+   #12 invoke-virtual       v0, v3, v6, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+   #13 const/16             v3, 40
+   #14 invoke-virtual       v0, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #15 move-result          v4
+   #16 add-int/lit8         v4, v4, 1
+   #17 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #18 monitor-exit         v2
+   #19 return-void          
+   #20 move-exception       v3
+   #21 monitor-exit         v2
+   #22 throw                v3
+--- pulse (F F)V
+   #00 iget-object          v0, v4, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v0, +3
+   #02 goto                 +9
+   #03 const/16             v1, 8
+   #04 invoke-virtual       v0, v1, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #05 move-result          v1
+   #06 if-nez               v1, +3
+   #07 return-void          
+   #08 invoke-static        v5, Ljava/lang/Float;->isInfinite(F)Z
+   #09 move-result          v1
+   #10 if-nez               v1, +3b
+   #11 invoke-static        v5, Ljava/lang/Float;->isNaN(F)Z
+   #12 move-result          v1
+   #13 if-nez               v1, +35
+   #14 invoke-static        v6, Ljava/lang/Float;->isInfinite(F)Z
+   #15 move-result          v1
+   #16 if-nez               v1, +2f
+   #17 invoke-static        v6, Ljava/lang/Float;->isNaN(F)Z
+   #18 move-result          v1
+   #19 if-nez               v1, +29
+   #20 iget-object          v1, v4, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+   #21 monitor-enter        v1
+   #22 const/16             v2, 28
+   #23 invoke-direct        v4, v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->readPulseBits(Ljava/nio/MappedByteBuffer; I)F
+   #24 move-result          v3
+   #25 add-float/2addr      v3, v5
+   #26 invoke-direct        v4, v0, v2, v3, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writePulseBits(Ljava/nio/MappedByteBuffer; I F)Ljava/nio/ByteBuffer;
+   #27 const/16             v5, 32
+   #28 invoke-direct        v4, v0, v5, Lcom/yolotouchhelp/aimbot/injector/GyroController;->readPulseBits(Ljava/nio/MappedByteBuffer; I)F
+   #29 move-result          v2
+   #30 add-float/2addr      v2, v6
+   #31 invoke-direct        v4, v0, v5, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writePulseBits(Ljava/nio/MappedByteBuffer; I F)Ljava/nio/ByteBuffer;
+   #32 const/16             v4, 40
+   #33 invoke-virtual       v0, v4, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #34 move-result          v5
+   #35 add-int/lit8         v5, v5, 1
+   #36 invoke-virtual       v0, v4, v5, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #37 monitor-exit         v1
+   #38 return-void          
+   #39 move-exception       v4
+   #40 monitor-exit         v1
+   #41 throw                v4
+   #42 return-void          
+--- release ()V
+   #00 const/4              v0, 0
+   #01 invoke-virtual       v2, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->setEnabled(Z)V
+   #02 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->clearPulse()V
+   #03 const/4              v1, 0
+   #04 iput-object          v1, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #05 iput-boolean         v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->injected Z
+   #06 invoke-direct        v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->closeShell()V
+   #07 return-void          
+--- setAxes (I I)V
+   #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v0, +3
+   #02 return-void          
+   #03 iget-object          v2, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+   #04 monitor-enter        v2
+   #05 const/16             v1, 120
+   #06 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #07 const/16             v3, 124
+   #08 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #09 const/16             v3, 40
+   #10 invoke-virtual       v0, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #11 move-result          v4
+   #12 add-int/lit8         v4, v4, 1
+   #13 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #14 monitor-exit         v2
+   #15 return-void          
+   #16 move-exception       v3
+   #17 monitor-exit         v2
+   #18 throw                v3
+--- setDeadbandDeg (F)V
+   #00 iput                 v1, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->deadbandDeg F
+   #01 return-void          
+--- setDegPerPx (F)V
+   #00 iput                 v1, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->degPerPx F
+   #01 return-void          
+--- setEnabled (Z)V
+   #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v0, +3
+   #02 goto                 +b
+   #03 const/16             v1, 8
+   #04 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+   #05 if-nez               v3, +5
+   #06 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->clearPulse()V
+   #07 return-void          
+--- setGain (F)V
+   #00 iput                 v1, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->gain F
+   #01 return-void          
+--- setMaxDegPerSec (F)V
+   #00 iput                 v1, v0, Lcom/yolotouchhelp/aimbot/injector/GyroController;->maxDegPerSec F
+   #01 return-void          
+--- stats ()Ljava/lang/String;
+   #00 iget-object          v6, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+   #01 if-nez               v6, +5
+   #02 const-string         v6, '未初始化'
+   #03 return-object        v6
+   #04 const/16             v0, 80
+   #05 invoke-virtual       v6, v0, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #06 move-result          v0
+   #07 if-eqz               v0, +2b
+   #08 const/4              v1, 1
+   #09 if-eq                v0, v1, +25
+   #10 const/4              v1, 4
+   #11 if-eq                v0, v1, +1f
+   #12 const/16             v1, 16
+   #13 if-eq                v0, v1, +18
+   #14 new-instance         v1, Ljava/lang/StringBuilder;
+   #15 const-string         v2, '其他('
+   #16 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #17 invoke-virtual       v1, v0, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #18 move-result-object   v0
+   #19 const-string         v1, ')'
+   #20 invoke-virtual       v0, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #21 move-result-object   v0
+   #22 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #23 move-result-object   v0
+   #24 goto                 +c
+   #25 const-string         v0, '陀螺仪*'
+   #26 goto                 +9
+   #27 const-string         v0, '陀螺仪'
+   #28 goto                 +6
+   #29 const-string         v0, '加速度计'
+   #30 goto                 +3
+   #31 const-string         v0, '无'
+   #32 const/16             v1, 128
+   #33 invoke-virtual       v6, v1, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #34 move-result          v1
+   #35 const/16             v2, 76
+   #36 invoke-virtual       v6, v2, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #37 move-result          v2
+   #38 const/16             v3, 20
+   #39 invoke-virtual       v6, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #40 move-result          v3
+   #41 const/16             v4, 60
+   #42 invoke-virtual       v6, v4, Ljava/nio/MappedByteBuffer;->getInt(I)I
+   #43 move-result          v6
+   #44 new-instance         v4, Ljava/lang/StringBuilder;
+   #45 const-string         v5, 'hookErr='
+   #46 invoke-direct        v4, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #47 invoke-virtual       v4, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #48 move-result-object   v3
+   #49 const-string         v4, ' 读数='
+   #50 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #51 move-result-object   v3
+   #52 invoke-virtual       v3, v2, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #53 move-result-object   v2
+   #54 const-string         v3, ' 类型='
+   #55 invoke-virtual       v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #56 move-result-object   v2
+   #57 invoke-virtual       v2, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #58 move-result-object   v0
+   #59 const-string         v2, ' 注入='
+   #60 invoke-virtual       v0, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #61 move-result-object   v0
+   #62 invoke-virtual       v0, v6, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #63 move-result-object   v6
+   #64 const-string         v0, ' 重力='
+   #65 invoke-virtual       v6, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #66 move-result-object   v6
+   #67 invoke-virtual       v6, v1, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #68 move-result-object   v6
+   #69 invoke-virtual       v6, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #70 move-result-object   v6
+   #71 return-object        v6
+
+==== Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+--- <clinit> ()V
+   #00 const-string         v0, 'uinput_inject'
+   #01 invoke-static        v0, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
+   #02 return-void          
+   #03 move-exception       v0
+   #04 new-instance         v1, Ljava/lang/StringBuilder;
+   #05 const-string         v2, 'Failed to load uinput_inject library: '
+   #06 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #07 invoke-virtual       v0, Ljava/lang/UnsatisfiedLinkError;->getMessage()Ljava/lang/String;
+   #08 move-result-object   v0
+   #09 invoke-virtual       v1, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #10 move-result-object   v0
+   #11 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #12 move-result-object   v0
+   #13 const-string         v1, 'UinputInjector'
+   #14 invoke-static        v1, v0, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #15 return-void          
+--- <init> ()V
+   #00 invoke-direct        v1, Ljava/lang/Object;-><init>()V
+   #01 const/4              v0, -1
+   #02 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #03 const/4              v0, 0
+   #04 iput-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->available Z
+   #05 const/16             v0, 2120
+   #06 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenW I
+   #07 const/16             v0, 3000
+   #08 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenH I
+   #09 const/16             v0, 21199
+   #10 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devW I
+   #11 const/16             v0, 29999
+   #12 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devH I
+   #13 return-void          
+--- getInstance ()Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #00 sget-object          v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->instance Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #01 if-nez               v0, +15
+   #02 const-class          v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #03 monitor-enter        v0
+   #04 sget-object          v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->instance Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #05 if-nez               v1, +9
+   #06 new-instance         v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #07 invoke-direct        v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;-><init>()V
+   #08 sput-object          v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->instance Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #09 monitor-exit         v0
+   #10 goto                 +4
+   #11 move-exception       v1
+   #12 monitor-exit         v0
+   #13 throw                v1
+   #14 sget-object          v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->instance Lcom/yolotouchhelp/aimbot/injector/UinputInjector;
+   #15 return-object        v0
+--- destroy ()V
+   #00 iget                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #01 if-ltz               v0, +b
+   #02 invoke-static        Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->closeUinput()V
+   #03 const/4              v0, -1
+   #04 iput                 v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #05 const/4              v0, 0
+   #06 iput-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->available Z
+   #07 return-void          
+--- getDevH ()I
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devH I
+   #01 return               v0
+--- getDevW ()I
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devW I
+   #01 return               v0
+--- getScreenH ()I
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenH I
+   #01 return               v0
+--- getScreenW ()I
+   #00 iget                 v0, v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenW I
+   #01 return               v0
+--- init ()Z
+   #00 iget-boolean         v0, v4, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->available Z
+   #01 const/4              v1, 1
+   #02 if-eqz               v0, +3
+   #03 return               v1
+   #04 invoke-static        Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->openUinput()I
+   #05 move-result          v0
+   #06 iput                 v0, v4, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #07 const-string         v2, 'UinputInjector'
+   #08 if-ltz               v0, +19
+   #09 iput-boolean         v1, v4, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->available Z
+   #10 new-instance         v0, Ljava/lang/StringBuilder;
+   #11 const-string         v3, 'UinputInjector ready, fd='
+   #12 invoke-direct        v0, v3, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #13 iget                 v4, v4, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #14 invoke-virtual       v0, v4, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #15 move-result-object   v4
+   #16 invoke-virtual       v4, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #17 move-result-object   v4
+   #18 invoke-static        v2, v4, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #19 return               v1
+   #20 const-string         v4, 'UinputInjector init failed'
+   #21 invoke-static        v2, v4, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+   #22 const/4              v4, 0
+   #23 return               v4
+--- isAvailable ()Z
+   #00 iget-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->available Z
+   #01 if-eqz               v0, +8
+   #02 iget                 v1, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->fd I
+   #03 if-ltz               v1, +4
+   #04 const/4              v1, 1
+   #05 return               v1
+   #06 const/4              v1, 0
+   #07 return               v1
+--- keepAlive ()V
+   #00 return-void          
+--- setResolution (I I I I)V
+   #00 invoke-static        v4, v5, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->setDeviceResolutionNative(I I)V
+   #01 invoke-static        v2, v3, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->setScreenResolution(I I)V
+   #02 iput                 v2, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenW I
+   #03 iput                 v3, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->screenH I
+   #04 iput                 v4, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devW I
+   #05 iput                 v5, v1, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->devH I
+   #06 new-instance         v1, Ljava/lang/StringBuilder;
+   #07 const-string         v0, 'setResolution: screen='
+   #08 invoke-direct        v1, v0, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   #09 invoke-virtual       v1, v2, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #10 move-result-object   v1
+   #11 const-string         v2, 'x'
+   #12 invoke-virtual       v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #13 move-result-object   v1
+   #14 invoke-virtual       v1, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #15 move-result-object   v1
+   #16 const-string         v3, ' device='
+   #17 invoke-virtual       v1, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #18 move-result-object   v1
+   #19 invoke-virtual       v1, v4, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #20 move-result-object   v1
+   #21 invoke-virtual       v1, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   #22 move-result-object   v1
+   #23 invoke-virtual       v1, v5, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   #24 move-result-object   v1
+   #25 invoke-virtual       v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   #26 move-result-object   v1
+   #27 const-string         v2, 'UinputInjector'
+   #28 invoke-static        v2, v1, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+   #29 return-void          
+--- swipe (I I I I I)Z
+   #00 invoke-virtual       v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->isAvailable()Z
+   #01 move-result          v0
+   #02 const/4              v3, 0
+   #03 if-nez               v0, +3
+   #04 return               v3
+   #05 const/16             v0, 10
+   #06 invoke-static        v1, v2, v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->sendTouchDown(I I I)Z
+   #07 move-result          v1
+   #08 if-nez               v1, +3
+   #09 return               v3
+   #10 int-to-long          v1, v5
+   #11 invoke-static        v1, v2, Ljava/lang/Thread;->sleep(J)V
+   #12 invoke-static        v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->sendTouchUp(I)Z
+   #13 move-result          v0
+   #14 return               v0
+   #15 return               v3
+--- tap (I I)Z
+   #00 invoke-virtual       v0, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->isAvailable()Z
+   #01 move-result          v0
+   #02 if-nez               v0, +4
+   #03 const/4              v0, 0
+   #04 return               v0
+   #05 invoke-static        v1, v2, Lcom/yolotouchhelp/aimbot/injector/UinputInjector;->sendTap(I I)Z
+   #06 move-result          v0
+   #07 return               v0

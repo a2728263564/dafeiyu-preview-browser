@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:900px; height:1040px;
+    background:linear-gradient(135deg,#14141f 0%,#0e0e18 100%);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .panel {
+    width:860px; height:1000px;
+    background:rgba(20,20,34,0.96);
+    border:1px solid rgba(140,100,230,0.45);
+    border-radius:24px;
+    padding:22px 24px;
+    color:#eeeef8;
+  }
+  .titlebar { display:flex; align-items:center; height:44px; }
+  .eye { font-size:26px; color:#8a5cf5; margin-right:14px; }
+  .title { font-size:22px; font-weight:700; }
+  .ver { font-size:12px; color:#cdb9ff; background:rgba(90,70,160,0.75); padding:4px 10px; border-radius:8px; margin-left:12px; }
+  .winbtns { margin-left:auto; display:flex; gap:18px; }
+  .winbtns span { color:#a5a8c3; font-size:20px; }
+  .statusbar {
+    margin-top:16px; height:48px; background:#1e2034; border-radius:12px;
+    display:flex; align-items:center; padding:0 20px; font-size:15px;
+  }
+  .statusbar .rec { margin-left:auto; color:#4cdc8c; }
+  .content { display:flex; margin-top:20px; }
+  .nav { width:130px; background:#1c1d30; border-radius:14px; padding:10px 8px; flex-shrink:0; }
+  .nav div { height:48px; line-height:48px; padding-left:18px; font-size:14px; color:#a5a8c3; border-radius:11px; }
+  .nav div.active { background:#7850e1; color:#fff; font-weight:600; }
+  .main { flex:1; margin-left:14px; }
+  .card { background:#262840; border-radius:16px; padding:14px 18px; }
+  .row { height:52px; display:flex; align-items:center; border-bottom:1px solid rgba(120,122,150,0.25); font-size:15px; }
+  .row:last-child { border-bottom:none; }
+  .row .label { flex:1; }
+  .pill { width:92px; height:32px; border-radius:16px; background:#8a5cf5; color:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .pill.off { background:#464864; }
+  .dropdown { background:#3c3e5c; border-radius:9px; padding:8px 16px; font-size:14px; }
+  .slider-wrap { margin-top:10px; }
+  .slider { height:9px; background:#3c3e5c; border-radius:5px; position:relative; }
+  .slider .fill { height:9px; width:75%; background:#8a5cf5; border-radius:5px; }
+  .slider .knob { position:absolute; left:75%; top:-6px; width:22px; height:22px; background:#eeeef8; border-radius:50%; transform:translateX(-50%); }
+  .pct { text-align:right; color:#cdb9ff; font-size:14px; margin-top:6px; }
+  .colors { display:flex; gap:12px; }
+  .dot { width:22px; height:22px; border-radius:50%; border:1px solid rgba(255,255,255,0.4); }
+  .btnrow { display:flex; gap:14px; margin-top:18px; }
+  .btn { flex:1; height:56px; border-radius:14px; color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center; }
+  .btn.start { background:#6c44dc; }
+  .btn.stop { background:#c8465a; }
+  .btn.util { background:#3c3e5c; height:48px; font-size:14px; }
+  .btnrow2 { margin-top:14px; }
+  .hint { margin-top:26px; color:#a5a8c3; font-size:13px; padding-left:6px; }
+  .footer { margin-top:24px; color:#787a96; font-size:12px; padding-left:6px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="titlebar">
+    <span class="eye">◉</span>
+    <span class="title">Vision Detector</span>
+    <span class="ver">v1.0.0</span>
+    <span class="winbtns"><span>—</span><span>✕</span></span>
+  </div>
+  <div class="statusbar">
+    <span>FPS: 60 &nbsp;&nbsp;&nbsp; 延迟: 12ms</span>
+    <span class="rec">● 识别中…</span>
+  </div>
+  <div class="content">
+    <div class="nav">
+      <div class="active">◉ 主界面</div>
+      <div>⚙ 识别设置</div>
+      <div>🎨 显示设置</div>
+      <div>🔧 高级设置</div>
+      <div>ⓘ 关于</div>
+    </div>
+    <div class="main">
+      <div class="card">
+        <div class="row"><span class="label">AI 识别</span><span class="pill">● 运行中</span></div>
+        <div class="row"><span class="label">识别目标</span><span class="dropdown">敌人 ▾</span></div>
+        <div class="row" style="display:block">
+          <div style="display:flex"><span class="label" style="flex:1">识别灵敏度</span><span style="color:#cdb9ff">75%</span></div>
+          <div class="slider-wrap"><div class="slider"><div class="fill"></div><div class="knob"></div></div></div>
+        </div>
+        <div class="row"><span class="label">显示框体</span><span class="pill">● 开</span></div>
+        <div class="row"><span class="label">框体颜色</span>
+          <span class="colors">
+            <span class="dot" style="background:#4cdc8c"></span>
+            <span class="dot" style="background:#f5b446"></span>
+            <span class="dot" style="background:#46c8e6"></span>
+            <span class="dot" style="background:#aa6ef0"></span>
+          </span>
+        </div>
+      </div>
+      <div class="btnrow">
+        <div class="btn start">▶ 开始识别</div>
+        <div class="btn stop">■ 停止识别</div>
+      </div>
+      <div class="btnrow btnrow2">
+        <div class="btn util">⌖ 重置设置</div>
+        <div class="btn util">💾 保存配置</div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">ℹ 悬浮窗模式 · 点击外部区域可正常操作游戏</div>
+  <div class="footer">VisionDetector 悬浮窗 UI 样式预览（按 Kotlin 布局绘制，非真机截图）</div>
+</div>
+</body>
+</html>

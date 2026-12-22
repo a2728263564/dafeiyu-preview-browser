@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>三角洲 · 第三人称 FPS + AI 瞄准可视化</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:#2b3350;background:linear-gradient(135deg,#eef3fb,#dfe9f8 45%,#eef1fb)}
+  body{display:flex;flex-direction:column;align-items:center;padding:10px;gap:10px}
+  .wrap{width:100%;max-width:1180px;display:flex;flex-direction:column;gap:10px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#6f9bff,#3f74e8);box-shadow:0 8px 22px rgba(63,116,232,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+  .brand h1{font-size:17px;margin:0}.brand p{margin:2px 0 0;font-size:11px;color:#6d7896}
+  .badge{font-size:10px;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(120,150,210,.35);color:#4a5f96}
+
+  .stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(40,60,110,.22);background:#87b8e8;touch-action:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .tlabel{position:absolute;transform:translate(-50%,-100%);background:rgba(20,34,58,.82);color:#fff;font-size:9px;line-height:1.2;padding:2px 5px;border-radius:6px;white-space:nowrap;border:1px solid rgba(255,255,255,.2)}
+  .tlabel.lock{background:rgba(190,45,45,.92);border-color:rgba(255,255,255,.5)}
+  .tlabel .nm{font-weight:700}.tlabel .sub{opacity:.8;margin-left:3px}
+
+  /* 屏幕控制层 */
+  .ui{position:absolute;inset:0;pointer-events:none}
+  .joystick{position:absolute;left:18px;bottom:18px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);pointer-events:auto;touch-action:none}
+  .joystick .knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(180,205,240,.9));border:2px solid rgba(63,116,232,.6);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .act-btns{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+  .abtn{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(40,60,100,.55);color:#fff;font-size:12px;font-weight:700;backdrop-filter:blur(6px);touch-action:none;display:flex;align-items:center;justify-content:center}
+  .abtn.act{background:rgba(63,116,232,.85);border-color:#fff}
+  .fire-btn{position:absolute;right:82px;bottom:22px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 35% 28%,rgba(255,155,140,.95),rgba(232,66,63,.95) 58%,rgba(184,31,46,.96));color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(200,40,50,.4);pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .fire-btn small{font-size:8px;opacity:.9}
+  .fire-btn.down{transform:scale(.92)}
+  .pose-tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(20,34,58,.45);padding:4px 12px;border-radius:12px;backdrop-filter:blur(6px)}
+
+  .hudbar{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .panel{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:9px 11px;box-shadow:0 6px 18px rgba(40,70,130,.1)}
+  .stats{flex:1 1 200px;font-size:11px;line-height:1.55}
+  .stats .row{display:flex;justify-content:space-between;gap:12px}.stats .k{color:#6d7896}.stats .v{font-weight:700;color:#33406a;font-variant-numeric:tabular-nums}
+  .lockbar{flex:1 1 200px;font-size:11px}.lockbar .big{font-size:13px;font-weight:800;color:#2c5fd0}
+  .lockbar .conf{margin-top:4px;height:6px;border-radius:5px;background:rgba(90,110,150,.2);overflow:hidden}
+  .lockbar .conf i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7aa6ff,#3f74e8)}
+  .targets{flex:1 1 100%;font-size:10px}.targets .tt{color:#6d7896;margin-bottom:4px}
+  .targets .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px}
+  .targets .titem{background:rgba(255,255,255,.6);border:1px solid rgba(120,150,210,.25);border-radius:8px;padding:4px 7px;display:flex;justify-content:space-between;gap:6px}
+  .targets .titem.lk{background:rgba(190,45,45,.1);border-color:rgba(190,45,45,.35)}
+  .targets .nm{font-weight:700;color:#33406a}.targets .meta{color:#7a86a3}
+
+  .ctrl{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+  .card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:13px;padding:10px}
+  .card h3{margin:0 0 7px;font-size:11px;color:#48577f}
+  .seg{display:flex;gap:4px}
+  .seg button{flex:1;border:1px solid rgba(110,140,200,.35);background:rgba(255,255,255,.6);color:#4a5f96;border-radius:8px;padding:6px 3px;font-size:11px;cursor:pointer}
+  .seg button.act{background:linear-gradient(145deg,#6f9bff,#3f74e8);color:#fff;border-color:transparent}
+  .toggle{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#5b6788;padding:4px 0;cursor:pointer}
+  .toggle i{width:32px;height:18px;border-radius:18px;background:#c9d4ea;position:relative;transition:.2s;flex:none}
+  .toggle i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+  .toggle.on i{background:linear-gradient(145deg,#6f9bff,#3f74e8)}.toggle.on i::after{left:16px}
+  .slider{display:flex;align-items:center;gap:8px;font-size:11px;color:#5b6788}.slider input{flex:1;accent-color:#3f74e8}.slider b{min-width:34px;text-align:right}
+  /* 开火键取点层（与 APK FireKeyPickView 一致） */
+  .picklayer{position:absolute;inset:0;display:none;background:rgba(20,30,50,.45);z-index:20;touch-action:none;cursor:crosshair}
+  .picklayer.on{display:block}
+  .pickmark{position:absolute;width:60px;height:60px;border-radius:50%;border:4px solid #ff5a50;background:rgba(255,90,80,.24);transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,90,80,.3),0 0 18px rgba(255,90,80,.5)}
+  .pickmark::before,.pickmark::after{content:"";position:absolute;background:#fff}
+  .pickmark::before{width:2px;height:calc(100% + 20px);left:50%;top:-10px;transform:translateX(-50%)}
+  .pickmark::after{height:2px;width:calc(100% + 20px);top:50%;left:-10px;transform:translateY(-50%)}
+  .picktip{position:absolute;left:50%;top:16px;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:700;background:rgba(20,34,58,.55);padding:6px 14px;border-radius:12px;white-space:nowrap}
+  .pickbubble{position:absolute;transform:translate(-50%,-50%);background:rgba(30,60,110,.85);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;white-space:nowrap;pointer-events:none}
+  .footnote{font-size:10px;color:#7c88a5;text-align:center;line-height:1.6;max-width:900px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand"><div class="logo">VD</div><div><h1>三角洲 · 第三人称 FPS + AI 瞄准</h1><p>WebGL 3D 场景 · 摇杆移动 · 跳/蹲/趴 · 与 Android 端 autoAim 算法一致</p></div></div>
+    <div class="badge">算法可视化模拟 · 非真实游戏画面</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="gl"></canvas>
+    <div class="labels" id="labels"></div>
+    <div class="pose-tag" id="poseTag">站姿</div>
+    <div class="ui">
+      <div class="joystick" id="joy"><div class="knob" id="knob"></div></div>
+      <div class="fire-btn" id="fireBtn">开火<small>按住连发</small></div>
+      <div class="act-btns">
+        <div class="abtn" id="btnJump">跳</div>
+        <div class="abtn" id="btnCrouch">蹲</div>
+        <div class="abtn" id="btnProne">趴</div>
+      </div>
+    </div>
+    <div class="picklayer" id="pickLayer">
+      <div class="picktip">拖动准心到开火键位置，松手确定 · 点击任意处也可定位</div>
+      <div class="pickmark" id="pickMark"></div>
+      <div class="pickbubble" id="pickBubble"></div>
+    </div>
+  </div>
+
+  <div class="hudbar">
+    <div class="panel stats">
+      <div class="row"><span class="k">FPS</span><span class="v" id="s-fps">0</span></div>
+      <div class="row"><span class="k">目标数</span><span class="v" id="s-det">0</span></div>
+      <div class="row"><span class="k">锁定模式</span><span class="v" id="s-lockmode">全局锁定</span></div>
+      <div class="row"><span class="k">姿态 / 移动</span><span class="v" id="s-pose">站 / 停</span></div>
+      <div class="row"><span class="k">跟枪 swipe</span><span class="v" id="s-inj">0</span></div>
+      <div class="row"><span class="k">开火 tap</span><span class="v" id="s-fire">0</span></div>
+      <div class="row"><span class="k">视觉推断击杀</span><span class="v" id="s-kill">0</span></div>
+    </div>
+    <div class="panel lockbar">
+      <div style="color:#6d7896">当前锁定</div>
+      <div class="big" id="s-lock">瞄准待命</div>
+      <div class="conf"><i id="s-conf"></i></div>
+    </div>
+    <div class="panel targets">
+      <div class="tt">目标信息（摇杆移动靠近，准星压住目标自动锁定）</div>
+      <div class="tgrid" id="targetList"></div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="card"><h3>瞄准部位</h3><div class="seg" id="segPart"><button data-v="头部" class="act">头部</button><button data-v="胸部">胸部</button><button data-v="腹部">腹部</button></div></div>
+    <div class="card"><h3>灵敏度 / 间隔</h3><div class="slider"><input type="range" id="rngSens" min="3" max="30" value="10"><b id="valSens">1.0x</b></div><div class="slider"><input type="range" id="rngRate" min="40" max="300" step="10" value="120"><b id="valRate">120</b></div></div>
+    <div class="card"><h3>锁定 / 注入（与 APK 一致）</h3>
+      <div class="toggle on" id="tgGlobal"><span>全局锁定（持续跟枪）</span><i></i></div>
+      <div class="toggle" id="tgFireLock"><span>开火锁定（仅开火时跟）</span><i></i></div>
+      <div class="toggle on" id="tgAutoFire"><span>自动开火（压住目标才开）</span><i></i></div>
+      <div class="toggle on" id="tgParts"><span>显示部位框</span><i></i></div>
+    </div>
+    <div class="card"><h3>开火键 / 标注（与 APK 一致）</h3>
+      <div class="seg"><button id="btnPick">⊕ 开火键取点 86%·72%</button></div>
+      <div class="seg" style="margin-top:6px"><button id="btnWrite">写标注到 /sdcard</button><button id="btnRead">从 /sdcard 同步</button></div>
+      <div class="seg" style="margin-top:6px"><button id="btnTrain">端上训练</button><button id="btnExport">导出数据集</button></div>
+    </div>
+    <div class="card"><h3>场景</h3>
+      <div class="seg" id="segFilter"><button data-v="" class="act">任意</button><button data-v="干员">干员</button><button data-v="bot">bot</button></div>
+      <div class="seg" style="margin-top:6px"><button id="btnAdd">＋敌人</button><button id="btnReset">重置</button></div>
+    </div>
+  </div>
+
+  <div class="footnote">第三人称场景含树木/草丛/房屋；左下摇杆移动、右侧跳/蹲/趴改变视角高度与人物姿态。自瞄算法（autoAim / BodyParts.aimPoint / fusedConfidence / 全局锁定 / 开火锁定 / 几何命中）与 Android 端一致。本页为 WebGL 程序化渲染的算法演示。</div>
+</div>
+
+<script>
+"use strict";
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+
+// ============ WebGL ============
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.body.innerHTML='<p style="padding:30px">浏览器不支持 WebGL</p>';}
+const VS=`attribute vec2 aPos;attribute vec4 aCol;varying vec4 vCol;void main(){vCol=aCol;gl_Position=vec4(aPos,0.0,1.0);}`;
+const FS=`precision mediump float;varying vec4 vCol;void main(){gl_FragColor=vCol;}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const aPos=gl.getAttribLocation(prog,'aPos'),aCol=gl.getAttribLocation(prog,'aCol'),buf=gl.createBuffer();
+let V=[];
+function vtx(x,y,c){V.push(x,y,c[0],c[1],c[2],c[3]);}
+function quad(p1,p2,p3,p4,c1,c2,c3,c4){vtx(p1[0],p1[1],c1);vtx(p2[0],p2[1],c2);vtx(p3[0],p3[1],c3);vtx(p1[0],p1[1],c1);vtx(p3[0],p3[1],c3);vtx(p4[0],p4[1],c4);}
+function rectFill(x1,y1,x2,y2,c){quad([x1,y1],[x2,y1],[x2,y2],[x1,y2],c,c,c,c);}
+function rectGrad(x1,y1,x2,y2,ct,cb){quad([x1,y1],[x2,y1],[x2,y2],[x1,y2],ct,ct,cb,cb);}
+function poly(pts,c){for(let i=1;i<pts.length-1;i++){vtx(pts[0][0],pts[0][1],c);vtx(pts[i][0],pts[i][1],c);vtx(pts[i+1][0],pts[i+1][1],c);}}
+function thickLine(x1,y1,x2,y2,w,c){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w;quad([x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny],c,c,c,c);}
+function dashLine(x1,y1,x2,y2,w,c,d){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let t=0;while(t<L){const e=Math.min(t+d,L);thickLine(x1+ux*t,y1+uy*t,x1+ux*e,y1+uy*e,w,c);t+=d*1.8;}}
+function rectOutline(x1,y1,x2,y2,w,c){thickLine(x1,y1,x2,y1,w,c);thickLine(x2,y1,x2,y2,w,c);thickLine(x2,y2,x1,y2,w,c);thickLine(x1,y2,x1,y1,w,c);}
+function cross(x,y,r,w,c){thickLine(x-r,y,x+r,y,w,c);thickLine(x,y-r,x,y+r,w,c);}
+
+// ============ 相机 / 投影（第三人称）============
+const W=1280,H=720,F=900;
+const player={x:0,z:0,pose:'stand',jumpY:0,jumpV:0,grounded:true};
+const cam={dist:6.5,height:2.6};
+const POSE_H={stand:1.75,crouch:1.15,prone:0.55};
+// 相机朝向：yaw 左右转、pitch 上下俯仰（自瞄通过改这两个值转视角，绝不平移整个画面）
+const camState={yaw:0,pitch:0.12};
+function ndc(px,py){return [px/W*2-1,1-py/H*2];}
+// 世界点 -> 屏幕：相机在玩家后上方，按 yaw/pitch 旋转视线
+function proj(wx,wy,wz){
+  const camY=POSE_H[player.pose]+cam.height+player.jumpY;
+  let dx=wx-player.x, dy=wy-camY, dz=wz-player.z+cam.dist;  // 相机在玩家后方 cam.dist
+  // yaw（绕 Y 轴）
+  const cy=Math.cos(camState.yaw), sy=Math.sin(camState.yaw);
+  const rx=dx*cy-dz*sy, rz0=dx*sy+dz*cy;
+  // pitch（绕 X 轴）：pitch>0 抬头，pitch<0 低头
+  const cp=Math.cos(camState.pitch), sp=Math.sin(camState.pitch);
+  const ry=dy*cp-rz0*sp, rz=dy*sp+rz0*cp;
+  if(rz<0.5) return {sx:-9999,sy:-9999,z:rz};
+  return {sx:W/2+(rx/rz)*F, sy:H/2-(ry/rz)*F, z:rz};
+}
+
+// ============ 场景 ============
+const NAMES=['红狼','威龙','骇爪','乌鲁鲁','蜂医','牧羊人','深蓝','无名'];
+let targets=[],props=[],seq=0;
+function rnd(a,b){return a+Math.random()*(b-a);}
+function makeTarget(){
+  const bot=Math.random()<0.4;
+  return{id:++seq,x:rnd(-9,9),z:rnd(14,34),baseX:0,kind:bot?'bot':'干员',name:NAMES[seq%NAMES.length],
+    h:POSE_H.stand,phase:rnd(0,6.28),spd:rnd(.4,1.1),score:rnd(.6,.96),match:Math.random()<.6?rnd(.45,.94):0,
+    hp:100,maxHp:bot?80:100};   // 血量：bot 80，干员 100
+}
+// 敌人死亡后随机位置满血复活
+function respawn(t){t.x=rnd(-9,9);t.z=rnd(18,36);t.phase=rnd(0,6.28);t.hp=t.maxHp;}
+let kills=0;
+// 稳定伪随机（按网格坐标），保证玩家移动时同一格草丛位置不变，不会闪烁/消失
+function hash(a,b){let h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h);}
+function buildProps(){
+  props=[];
+  const pz=player.z, px=player.x;
+  // 房子：沿玩家前方滚动生成（每 16m 一栋，始终在前方视野内）
+  for(let k=0;k<4;k++){
+    const gz=Math.round((pz+10+k*16)/16)*16;
+    const gx=(hash(gz,1)-0.5)*20;
+    props.push({type:'house',x:gx,z:gz,w:4+hash(gz,2)*2.5,h:3+hash(gz,3)*1.5});
+  }
+  // 树：玩家周围 ±45m 网格，按 hash 稳定分布
+  for(let gz=Math.floor((pz-10)/8)*8; gz<pz+50; gz+=8){
+    for(let gx=Math.floor((px-22)/8)*8; gx<px+22; gx+=8){
+      if(hash(gx,gz)<0.45) continue;
+      if(Math.abs(gx-px)<3 && gz>pz && gz<pz+16) continue; // 别挡正前方
+      props.push({type:'tree',x:gx+(hash(gx,gz+7)-.5)*4,z:gz+(hash(gz,gx+7)-.5)*4,h:3+hash(gx,gz+3)*2});
+    }
+  }
+  // 草丛：玩家周围密集网格，移动时始终有草
+  for(let gz=Math.floor((pz-6)/3)*3; gz<pz+46; gz+=3){
+    for(let gx=Math.floor((px-20)/3)*3; gx<px+20; gx+=3){
+      if(hash(gx+91,gz+37)<0.45) continue;
+      props.push({type:'grass',x:gx+(hash(gx,gz)-.5)*3,z:gz+(hash(gz,gx)-.5)*3,h:.4+hash(gx,gz+5)*.6});
+    }
+  }
+}
+function resetScene(){seq=0;targets=[makeTarget(),makeTarget(),makeTarget(),makeTarget(),makeTarget()];buildProps();}
+resetScene();
+
+function detTarget(t){
+  const top=proj(t.x,t.h*0.96,t.z),bot=proj(t.x,-0.02,t.z);
+  if(top.z<0.5) return null;
+  const scale=Math.max(0.4,Math.min(2.2,10/top.z));
+  const pad=5*scale;
+  return {t,box:{left:top.sx-20*scale-pad,top:top.sy-4*scale-pad,right:top.sx+20*scale+pad,bottom:bot.sy+pad},label:'干员',kind:t.kind,name:t.name,dist:t.z,score:t.score,matchScore:t.match,scale};
+}
+function detections(){return targets.map(detTarget).filter(d=>d&&d.box.right>0&&d.box.left<W&&d.box.bottom>0&&d.box.top<H);}
+
+// ============ 瞄准算法（与 Android 端一致）============
+let aimPart='头部',sensitivity=1,injectMs=120,showParts=true;
+let globalLock=true,fireLock=false,fireLockUntil=0,autoFire=true;
+let filterLabel='',lastInject=0,injectCount=0,fireCount=0,lastFire=0,fireIntervalMs=180;
+let fireKeyX=0.62,fireKeyY=0.50;   // 注入坐标（取点层设定）——默认故意偏离游戏开火键，演示"没取准打不响"
+// 游戏内真实开火键位置（固定，模拟游戏 UI 的按钮）——必须把注入点取到这里才打得响
+const GAME_FIRE={x:0.86,y:0.72,r:0.09};
+let trained=false,trainAcc=0,labelSamples=0;
+function fireKeyHit(){ // 注入坐标是否落在游戏开火键圆内
+  return Math.hypot(fireKeyX-GAME_FIRE.x,fireKeyY-GAME_FIRE.y)<=GAME_FIRE.r;
+}
+let locked=null,aimTarget=null,status='瞄准待命';
+function fusedConfidence(d){return d.matchScore>0?d.score*0.4+d.matchScore*0.6:d.score;}
+function bodyParts(box){const w=box.right-box.left,h=box.bottom-box.top,x=box.left,y=box.top;if(w<=0||h<=0)return[];const p=(n,t,b,wr)=>{const pw=w*wr,px=x+(w-pw)/2;return{name:n,left:px,top:y+h*t,right:px+pw,bottom:y+h*b};};return[p('头部',0,.18,.42),p('胸部',.18,.45,.72),p('腹部',.45,.68,.66)];}
+function aimPoint(box,part,fb){const p=bodyParts(box).find(q=>q.name===part);return p?{x:(p.left+p.right)/2,y:(p.top+p.bottom)/2}:{x:(box.left+box.right)/2,y:fb};}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function updateAim(now,dets){
+  const cx=W/2,cy=H/2;
+  const pool=dets.filter(d=>!filterLabel||(filterLabel==='干员'?d.kind==='干员':d.kind===filterLabel));
+  let best=null,bd=Infinity;
+  for(const d of pool){const dx=(d.box.left+d.box.right)/2-cx,dy=(d.box.top+d.box.bottom)/2-cy,ds=dx*dx+dy*dy;if(ds<bd){bd=ds;best=d;}}
+  if(!best){locked=null;aimTarget=null;status='无目标 · 移动靠近';return;}
+  const ap=aimPoint(best.box,aimPart,best.box.top+(best.box.bottom-best.box.top)*0.18);
+  locked=best;aimTarget=ap;
+  const shouldTrack=(globalLock||(fireLock&&now<fireLockUntil)) && now>=manualLookUntil;
+  if(shouldTrack){
+    // 转视角把目标带到屏幕中心（不是平移画面）：视线朝目标偏多少就转多少
+    const dYaw=Math.atan2(ap.x-cx,F)*0.28;        // 目标在右 → 视角右转
+    const dPitch=-Math.atan2(ap.y-cy,F)*0.28;     // 目标在下 → 视角下压
+    camState.yaw+=dYaw;
+    camState.pitch=clamp(camState.pitch+dPitch,-0.55,0.45);
+    if(now-lastInject>=injectMs){lastInject=now;injectCount++;}
+  }
+  status=(shouldTrack?'已锁定 ':'待锁定 ')+(best.kind||best.name)+' '+Math.round(fusedConfidence(best)*100)+'%';
+}
+
+// ============ 开火 ============
+let firing=false,fireHeld=false,fireTimer=null,shots=0,hits=0;
+let bullets=[],impacts=[],tracers=[],muzzleFlash=0;
+function aimPointOf(d){return aimPoint(d.box,aimPart,d.box.top+(d.box.bottom-d.box.top)*0.18);}
+function fireOnce(){
+  const now=performance.now();
+  // 真实前提：注入坐标必须点在游戏开火键上，否则游戏根本不开火（逻辑模拟无效）
+  if(!fireKeyHit()){
+    status='开火键未对准 · 注入点('+(fireKeyX*100|0)+'%·'+(fireKeyY*100|0)+'%) 点空了';
+    return;
+  }
+  if(fireLock){fireLockUntil=now+220;if(locked){const de=detections().find(d=>d.t===locked.t);if(de){const p=aimPointOf(de);camState.yaw+=Math.atan2(p.x-W/2,F);camState.pitch=clamp(camState.pitch-Math.atan2(p.y-H/2,F),-0.55,0.45);}}}
+  const spread=6,ix=W/2+(Math.random()*2-1)*spread,iy=H/2+(Math.random()*2-1)*spread;
+  const dets=detections();let hitD=null;
+  for(const d of dets){if(ix>=d.box.left&&ix<=d.box.right&&iy>=d.box.top&&iy<=d.box.bottom){if(!hitD||((d.box.left+d.box.right)/2-ix)**2+((d.box.top+d.box.bottom)/2-iy)**2<((hitD.box.left+hitD.box.right)/2-ix)**2+((hitD.box.top+hitD.box.bottom)/2-iy)**2)hitD=d;}}
+  if(hitD){
+    hits++;impacts.push({x:ix,y:iy,t0:now,c:C.lock});
+    // 按弹着点落在哪个部位算伤害：头 50 / 胸 30 / 腹 22
+    let dmg=30;
+    for(const part of bodyParts(hitD.box)){
+      if(ix>=part.left&&ix<=part.right&&iy>=part.top&&iy<=part.bottom){
+        dmg=part.name==='头部'?50:part.name==='胸部'?30:22;break;
+      }
+    }
+    hitD.t.hp-=dmg;
+    if(hitD.t.hp<=0){
+      kills++;respawn(hitD.t);
+      if(locked&&locked.t===hitD.t){locked=null;aimTarget=null;}
+      status='击杀！目标已刷新 · 累计 '+kills;
+    }else{
+      status='命中 '+(hitD.kind||hitD.name)+' -'+dmg+' · 剩 '+Math.max(0,hitD.t.hp)+'HP';
+    }
+  }
+  const muzzle={x:GAME_FIRE.x*W,y:GAME_FIRE.y*H};
+  bullets.push({sx:muzzle.x,sy:muzzle.y,tx:ix,ty:iy,t0:now,dur:200});
+  tracers.push({sx:muzzle.x,sy:muzzle.y,tx:ix,ty:iy,t0:now});
+  muzzleFlash=now;shots++;fireCount++;
+  // 真实注入：只记录发出的开火 tap 次数（fireCount），血条是可视化演示反馈
+  status=hitD?('已开火 · '+(hitD.kind||hitD.name)+'（真实注入 tap）'):('已开火 · 未对准（真实注入 tap）');
+}
+function startFire(){if(fireHeld)return;fireHeld=true;fireOnce();fireTimer=setInterval(fireOnce,110);}
+function stopFire(){fireHeld=false;if(fireTimer){clearInterval(fireTimer);fireTimer=null;}}
+
+const C={skyT:[.42,.66,.92,1],skyB:[.82,.90,.99,1],grass:[.36,.55,.34,1],grass2:[.42,.60,.38,1],grid:[.55,.72,.52,.35],house:[.72,.70,.66,1],houseSide:[.58,.56,.52,1],roof:[.45,.42,.46,1],trunk:[.42,.32,.22,1],leaf:[.24,.48,.26,1],leaf2:[.30,.55,.30,1],bush:[.30,.52,.28,1],body:[.42,.47,.56,1],bodyBot:[.35,.58,.64,1],head:[.86,.72,.58,1],box:[.18,.72,.45,1],lock:[.92,.32,.32,1],part:[.96,.72,.18,.9],swipe:[.3,.5,.95,.7]};
+
+// ============ 绘制场景 ============
+function drawBox(wx,wz,w,h,c){
+  const fbl=proj(wx-w/2,0,wz),fbr=proj(wx+w/2,0,wz),ftl=proj(wx-w/2,h,wz),ftr=proj(wx+w/2,h,wz);
+  const bbl=proj(wx-w/2,0,wz+w),bbr=proj(wx+w/2,0,wz+w),btl=proj(wx-w/2,h,wz+w),btr=proj(wx+w/2,h,wz+w);
+  if(fbl.z<0.5||bbl.z<0.5)return;
+  quad(ndc(ftl.sx,ftl.sy),ndc(ftr.sx,ftr.sy),ndc(fbr.sx,fbr.sy),ndc(fbl.sx,fbl.sy),c,c,c,c); // front
+  quad(ndc(ftr.sx,ftr.sy),ndc(btr.sx,btr.sy),ndc(bbr.sx,bbr.sy),ndc(fbr.sx,fbr.sy),C.houseSide,C.houseSide,C.houseSide,C.houseSide); // side
+  quad(ndc(ftl.sx,ftl.sy),ndc(btl.sx,btl.sy),ndc(btr.sx,btr.sy),ndc(ftr.sx,ftr.sy),C.roof,C.roof,C.roof,C.roof); // roof
+}
+function drawTree(p){
+  const base=proj(p.x,0,p.z),top=proj(p.x,p.h,p.z);
+  if(base.z<0.5)return;
+  const b=ndc(base.sx,base.sy),t=ndc(top.sx,top.sy);
+  // 树干：世界半径 0.12m 按投影缩放
+  const tw=Math.max(0.0015,0.12/p.z*F*2/W);
+  rectFill(b[0]-tw,b[1],b[0]+tw,t[1],C.trunk);
+  // 树冠：3 层三角形，用世界坐标投影，尺寸随距离自然透视
+  for(let k=0;k<3;k++){
+    const yBot=p.h*0.5+k*p.h*0.2;
+    const apexY=yBot+p.h*0.5;
+    const rad=1.5-k*0.25;
+    const ap=proj(p.x,apexY,p.z),lf=proj(p.x-rad,yBot,p.z),rt=proj(p.x+rad,yBot,p.z);
+    if(ap.z<0.5)continue;
+    poly([ndc(ap.sx,ap.sy),ndc(lf.sx,lf.sy),ndc(rt.sx,rt.sy)],k%2?C.leaf:C.leaf2);
+  }
+}
+function drawGrass(p){
+  const b=proj(p.x,0,p.z),t=proj(p.x,p.h,p.z),lf=proj(p.x-0.35,0,p.z),rt=proj(p.x+0.35,0,p.z);
+  if(b.z<0.5)return;
+  poly([ndc(lf.sx,lf.sy),ndc(rt.sx,rt.sy),ndc(t.sx,t.sy)],C.bush);
+}
+function drawScene(now,dets){
+  V=[];
+  rectGrad(-1,-1,1,1,C.skyT,C.skyB);
+  // 地面
+  const fl=proj(-40,-0.02,80),fr=proj(40,-0.02,80),nl=proj(-40,-0.02,1),nr=proj(40,-0.02,1);
+  if(fl.z>0&&nl.z>0)quad(ndc(fl.sx,fl.sy),ndc(fr.sx,fr.sy),ndc(nr.sx,nr.sy),ndc(nl.sx,nl.sy),C.grass2,C.grass2,C.grass,C.grass);
+  for(let z=2;z<=70;z+=4){const a=proj(-40,-0.02,z),b=proj(40,-0.02,z);if(a.z>0)thickLine(...ndc(a.sx,a.sy),...ndc(b.sx,b.sy),0.001,C.grid);}
+  // 场景道具（按 z 从远到近画）
+  const sorted=[...props].sort((a,b)=>b.z-a.z);
+  for(const p of sorted){
+    if(p.type==='house')drawBox(p.x,p.z,p.w,p.h,C.house);
+    else if(p.type==='tree')drawTree(p);
+    else drawGrass(p);
+  }
+  // 敌人
+  for(const d of dets){
+    const t=d.t,bc=t.kind==='bot'?C.bodyBot:C.body;
+    const hp=proj(t.x,t.h*.62,t.z),headTop=proj(t.x,t.h*.95,t.z),headBot=proj(t.x,t.h*.72,t.z),bodyTop=proj(t.x,t.h*.72,t.z),bodyBot=proj(t.x,t.h*.12,t.z),fp=proj(t.x,-.02,t.z);
+    if(headTop.z<0.5)continue;
+    const hw=Math.max(3,20/headTop.z*3),bw=Math.max(4,28/bodyTop.z*3);
+    const h1=ndc(headTop.sx-headTop.z*0,headTop.sy),h1b=ndc(headBot.sx,headBot.sy);
+    rectFill(h1[0]-hw/W,h1[1],h1[0]+hw/W,h1b[1],C.head);
+    const b1=ndc(bodyTop.sx,bodyTop.sy),b2=ndc(bodyBot.sx,bodyBot.sy);
+    rectFill(b1[0]-bw/W,b1[1],b1[0]+bw/W,b2[1],bc);
+    const l1=ndc(bodyBot.sx,bodyBot.sy),l2=ndc(fp.sx,fp.sy);
+    rectFill(l1[0]-bw/W*0.6,l2[1],l1[0]-bw/W*0.1,l1[1],bc);
+    rectFill(l1[0]+bw/W*0.1,l2[1],l1[0]+bw/W*0.6,l1[1],bc);
+  }
+  // 检测框 + 部位框 + 血条
+  for(const d of dets){
+    const lk=locked&&locked.t===d.t,col=lk?C.lock:C.box;
+    const a=ndc(d.box.left,d.box.top),b=ndc(d.box.right,d.box.bottom);
+    rectOutline(a[0],a[1],b[0],b[1],lk?0.0038:0.0026,col);
+    if(showParts)for(const p of bodyParts(d.box)){const pa=ndc(p.left,p.top),pb=ndc(p.right,p.bottom);rectOutline(pa[0],pa[1],pb[0],pb[1],0.0014,C.part);}
+    // 血条：框顶上方，按比例着色（绿→黄→红）
+    const ratio=Math.max(0,d.t.hp/d.t.maxHp);
+    const bw=Math.min(0.06,(d.box.right-d.box.left)/W*2);
+    const bx=(a[0]+b[0])/2,by=a[1]+0.008;
+    const hc=ratio>0.5?[.2,.85,.35,1]:ratio>0.25?[.95,.75,.2,1]:[.95,.25,.25,1];
+    rectFill(bx-bw/2-0.002,by-0.002,bx+bw/2+0.002,by+0.008,[0,0,0,.55]);
+    rectFill(bx-bw/2,by,bx-bw/2+bw*ratio,by+0.006,hc);
+  }
+  // 第三人称玩家背影（屏幕下方）
+  drawPlayer(now);
+  // 游戏内真实开火键（右下角灰色圆按钮）——注入点必须点到这里才打得响
+  {
+    const gx=GAME_FIRE.x*W,gy=GAME_FIRE.y*H,gr=GAME_FIRE.r*W;
+    const ok=fireKeyHit();
+    for(let i=0;i<20;i++){const a1=i/20*6.28,a2=(i+1)/20*6.28;
+      thickLine(ndc(gx+Math.cos(a1)*gr,gy+Math.sin(a1)*gr)[0],ndc(gx+Math.cos(a1)*gr,gy+Math.sin(a1)*gr)[1],
+                ndc(gx+Math.cos(a2)*gr,gy+Math.sin(a2)*gr)[0],ndc(gx+Math.cos(a2)*gr,gy+Math.sin(a2)*gr)[1],0.004,ok?[.2,.75,.4,.9]:[.9,.45,.2,.9]);}
+    // 玩家注入点（红色十字）——对准绿色开火键才有效
+    const fx=fireKeyX*W,fy=fireKeyY*H;
+    const fp=ndc(fx,fy);
+    cross(fp[0],fp[1],0.018,0.003,[1,.25,.25,1]);
+  }
+  // 准星固定在屏幕中心
+  const ctr=ndc(W/2,H/2),rc=locked?[1,.24,.24,1]:[.3,.55,1,1];
+  cross(ctr[0],ctr[1],0.03,0.0038,rc);
+  rectFill(ctr[0]-.005,ctr[1]-.005,ctr[0]+.005,ctr[1]+.005,rc);
+  if(aimTarget){const at=ndc(aimTarget.x,aimTarget.y);dashLine(ctr[0],ctr[1],at[0],at[1],0.0016,C.swipe,0.03);}
+  // 开火特效
+  const t=performance.now();
+  if(t-muzzleFlash<70){const mf=ndc(GAME_FIRE.x*W,GAME_FIRE.y*H),s=.03*(1-(t-muzzleFlash)/70);for(let i=0;i<8;i++){const a=i/8*6.28;thickLine(mf[0],mf[1],mf[0]+Math.cos(a)*s,mf[1]+Math.sin(a)*s,.006,[1,.85,.35,.95]);}}
+  tracers=tracers.filter(tr=>t-tr.t0<150);for(const tr of tracers){const a=ndc(tr.sx,tr.sy),b=ndc(tr.tx,tr.ty);thickLine(a[0],a[1],b[0],b[1],.0022,[1,.82,.35,.85*(1-(t-tr.t0)/150)]);}
+  bullets=bullets.filter(b=>t-b.t0<b.dur);for(const b of bullets){const p=(t-b.t0)/b.dur,q=ndc(b.sx+(b.tx-b.sx)*p,b.sy+(b.ty-b.sy)*p);rectFill(q[0]-.004,q[1]-.004,q[0]+.004,q[1]+.004,[1,.95,.6,.95]);}
+  impacts=impacts.filter(im=>t-im.t0<320);for(const im of impacts){const age=(t-im.t0)/320,r=.01+age*.03,al=1-age,p=ndc(im.x,im.y);for(let i=0;i<12;i++){const a1=i/12*6.28,a2=(i+1)/12*6.28;thickLine(p[0]+Math.cos(a1)*r,p[1]+Math.sin(a1)*r,p[0]+Math.cos(a2)*r,p[1]+Math.sin(a2)*r,.0028,[1,.4,.32,al]);}}
+
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.6,.78,.94,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,4,gl.FLOAT,false,24,8);
+  gl.drawArrays(gl.TRIANGLES,0,V.length/6);
+}
+function drawPlayer(now){
+  // 和平精英风格第三人称背影：头盔 / 战术背心 / 背包 / 持枪 / 双腿，随姿态与移动摆动
+  const cx=W/2,footY=H-6;
+  const pose=player.pose;
+  const Hh=pose==='stand'?176:pose==='crouch'?112:56;
+  const topY=footY-Hh;
+  const walking=(Math.abs(move.x)+Math.abs(move.y))>0.05;
+  const stride=walking?Math.sin(now/140):0;
+  const bob=player.grounded?(walking?Math.sin(now/140)*2:Math.sin(now/500)*1):0;
+  const gear=[.30,.38,.30,1],gear2=[.24,.31,.25,1],vest=[.34,.36,.30,1],skin=[.80,.62,.48,1],gun=[.16,.17,.19,1];
+  const s=Hh/176;
+  const P=(x,y)=>[cx+x*s,topY+y*s+bob];
+  const R=(x1,y1,x2,y2,c)=>{const a=P(x1,y1),b=P(x2,y2);rectFill(a[0],a[1],b[0],b[1],c);};
+  const POLY=(pts,c)=>poly(pts.map(p=>P(p[0],p[1])),c);
+
+  if(pose==='prone'){
+    // 趴姿：身体横躺，持枪瞄准
+    R(-46,150,46,174,gear);               // 躯干
+    R(-40,142,-18,160,skin);              // 头/手臂
+    R(6,150,60,160,gun);                  // 枪
+    R(-46,170,-8,180,gear2);              // 腿
+    return;
+  }
+  // 双腿（站立/蹲下，带走路摆动）
+  const legLen=pose==='crouch'?34:78;
+  const hipY=footY-legLen-topY;
+  R(-22,hipY,-3,hipY+legLen+stride*8,gear2);
+  R(3,hipY,22,hipY+legLen-stride*8,gear2);
+  // 靴子
+  R(-24,hipY+legLen-6+stride*8,-2,hipY+legLen+4+stride*8,[.14,.15,.17,1]);
+  R(2,hipY+legLen-6-stride*8,24,hipY+legLen+4-stride*8,[.14,.15,.17,1]);
+  // 躯干 + 战术背心
+  R(-24,44,24,hipY+4,gear);
+  R(-20,50,20,hipY-6,vest);
+  // 背包（从背后看到，居中偏上）
+  R(-18,56,18,96,[.28,.33,.27,1]);
+  R(-14,60,14,74,[.20,.24,.20,1]);
+  // 手臂：右臂向前持枪，左臂扶枪
+  R(-28,52,-16,96,skin);
+  R(16,52,30,88,skin);
+  // 武器（横跨胸前，枪管指向屏幕中心方向）
+  R(-10,74,44,82,gun);
+  R(28,70,52,76,[.20,.21,.23,1]);
+  R(40,72,58,75,[.12,.13,.15,1]);
+  // 脖子 + 头 + 头盔
+  R(-8,34,8,48,skin);
+  R(-15,6,15,38,skin);
+  POLY([[-19,16],[-15,0],[15,0],[19,16],[12,10],[-12,10]],gear2);  // 头盔
+  R(-17,14,17,20,gear2);                                            // 头盔护檐
+  // 头盔边缘高光
+  POLY([[-15,2],[-8,-2],[8,-2],[15,2],[8,0],[-8,0]],[.42,.50,.40,1]);
+}
+
+// ============ 目标信息 UI ============
+const $=id=>document.getElementById(id),labelsEl=$('labels'),targetListEl=$('targetList');
+let labelNodes=[];
+function updateTargetInfo(dets){
+  while(labelNodes.length<dets.length){const d=document.createElement('div');d.className='tlabel';labelsEl.appendChild(d);labelNodes.push(d);}
+  for(let i=0;i<labelNodes.length;i++){
+    const el=labelNodes[i];
+    if(i>=dets.length){el.style.display='none';continue;}
+    const d=dets[i],lk=locked&&locked.t===d.t;
+    el.style.display='block';el.className='tlabel'+(lk?' lock':'');
+    el.style.left=(d.box.left/W*100)+'%';el.style.top=(d.box.top/H*100)+'%';
+    el.innerHTML='<span class="nm">'+d.name+'</span><span class="sub">'+d.kind+' '+Math.round(fusedConfidence(d)*100)+'% · '+d.dist.toFixed(0)+'m</span>';
+  }
+  let html='';for(const d of dets){const lk=locked&&locked.t===d.t;const hp=d.t.hp;html+='<div class="titem'+(lk?' lk':'')+'"><span class="nm">'+d.name+'</span><span class="meta" style="color:'+(hp<30?'#d33':hp<60?'#c90':'#3a3')+'">'+hp+'HP · '+d.dist.toFixed(0)+'m</span></div>';}
+  if(!html)html='<div style="color:#93a0bd">视野内无目标，用摇杆移动寻找</div>';
+  targetListEl.innerHTML=html;
+}
+
+// ============ 摇杆 / 姿态 / 主循环 ============
+const move={x:0,y:0};
+const joy=$('joy'),knob=$('knob');
+let joyId=null;
+function joyMove(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width/2-24,L=Math.hypot(dx,dy);
+  if(L>max){dx=dx/L*max;dy=dy/L*max;}
+  knob.style.left=(50+dx/r.width*100)+'%';knob.style.top=(50+dy/r.height*100)+'%';
+  move.x=dx/max;move.y=dy/max;
+}
+function joyEnd(){joyId=null;move.x=0;move.y=0;knob.style.left='50%';knob.style.top='50%';}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;try{joy.setPointerCapture(e.pointerId);}catch(_){} joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>joy.addEventListener(ev,()=>joyEnd()));
+
+// 在画面空白处拖动 = 手动转视角（和平精英右侧滑动视角），开火锁定模式下也能用
+let lookId=null,lookX=0,lookY=0,manualLookUntil=0;
+canvas.addEventListener('pointerdown',e=>{
+  lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerId!==lookId)return;
+  const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;
+  camState.yaw+=dx*0.005;   // FPS 标准：左滑视角左转、景物右移（和平精英手感）
+  camState.pitch=clamp(camState.pitch-dy*0.004,-0.55,0.45);
+  manualLookUntil=performance.now()+600;   // 拖动后短暂抑制自瞄，避免被拉回去
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>canvas.addEventListener(ev,()=>{lookId=null;}));
+
+function setPose(p){
+  player.pose=p;
+  $('btnJump').classList.toggle('act',p==='jump');
+  $('btnCrouch').classList.toggle('act',p==='crouch');
+  $('btnProne').classList.toggle('act',p==='prone');
+  $('poseTag').textContent=p==='stand'?'站姿':p==='crouch'?'蹲姿':p==='prone'?'趴姿':'跳跃';
+}
+$('btnJump').addEventListener('click',()=>{if(player.grounded){player.jumpV=7;player.grounded=false;}setPose('jump');});
+$('btnCrouch').addEventListener('click',()=>setPose(player.pose==='crouch'?'stand':'crouch'));
+$('btnProne').addEventListener('click',()=>setPose(player.pose==='prone'?'stand':'prone'));
+// 开火键
+const fb=$('fireBtn');
+fb.addEventListener('pointerdown',e=>{e.preventDefault();fb.classList.add('down');startFire();});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>fb.addEventListener(ev,()=>{fb.classList.remove('down');stopFire();}));
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();fb.classList.add('down');startFire();}});
+addEventListener('keyup',e=>{if(e.code==='Space'){fb.classList.remove('down');stopFire();}});
+// 控件
+function bindSeg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.remove('act'));b.classList.add('act');cb(b.dataset.v);});}
+bindSeg('segPart',v=>aimPart=v);
+bindSeg('segFilter',v=>filterLabel=v);
+$('rngSens').addEventListener('input',e=>{sensitivity=e.target.value/10;$('valSens').textContent=sensitivity.toFixed(1)+'x';});
+$('rngRate').addEventListener('input',e=>{injectMs=+e.target.value;$('valRate').textContent=injectMs;});
+function bindTg(id,init,cb){let v=init;const el=$(id);el.addEventListener('click',()=>{v=!v;el.classList.toggle('on',v);cb(v);});}
+bindTg('tgParts',true,v=>showParts=v);
+bindTg('tgAutoFire',true,v=>autoFire=v);
+// 自动开火门控：fireOnce 只在 autoFire 时由循环触发（手动开火键始终可开火）
+const tgGlobal=$('tgGlobal'),tgFireLock=$('tgFireLock');
+tgGlobal.addEventListener('click',()=>{globalLock=!globalLock;tgGlobal.classList.toggle('on',globalLock);if(globalLock){fireLock=false;tgFireLock.classList.remove('on');}if(!globalLock&&!fireLock){globalLock=true;tgGlobal.classList.add('on');}});
+tgFireLock.addEventListener('click',()=>{fireLock=!fireLock;tgFireLock.classList.toggle('on',fireLock);if(fireLock){globalLock=false;tgGlobal.classList.remove('on');}else{globalLock=true;tgGlobal.classList.add('on');}});
+// ── 开火键精准取点（与 APK FireKeyPickView 一致）──────
+const pickLayer=$('pickLayer'),pickMark=$('pickMark'),pickBubble=$('pickBubble');
+let picking=false,pickId=null;
+function placePick(px,py){
+  const r=canvas.getBoundingClientRect();
+  fireKeyX=clamp((px-r.left)/r.width,0.02,0.98);
+  fireKeyY=clamp((py-r.top)/r.height,0.02,0.98);
+  pickMark.style.left=(fireKeyX*100)+'%';pickMark.style.top=(fireKeyY*100)+'%';
+  pickBubble.style.left=(fireKeyX*100)+'%';pickBubble.style.top=(fireKeyY*100-7)+'%';
+  pickBubble.textContent='开火键 '+(fireKeyX*100|0)+'%·'+(fireKeyY*100|0)+'%';
+}
+$('btnPick').addEventListener('click',()=>{
+  pickLayer.classList.add('on');
+  placePick(canvas.getBoundingClientRect().left+fireKeyX*canvas.getBoundingClientRect().width,
+            canvas.getBoundingClientRect().top+fireKeyY*canvas.getBoundingClientRect().height);
+});
+pickLayer.addEventListener('pointerdown',e=>{picking=true;pickId=e.pointerId;try{pickLayer.setPointerCapture(e.pointerId);}catch(_){} placePick(e.clientX,e.clientY);});
+pickLayer.addEventListener('pointermove',e=>{if(picking&&e.pointerId===pickId)placePick(e.clientX,e.clientY);});
+['pointerup','pointercancel'].forEach(ev=>pickLayer.addEventListener(ev,()=>{
+  if(picking){picking=false;pickLayer.classList.remove('on');$('btnPick').textContent='⊕ 开火键取点 '+(fireKeyX*100|0)+'%·'+(fireKeyY*100|0)+'%';}
+}));
+
+// ── 标注读写（WebGL 演示用 localStorage 模拟 APK 的 /sdcard 读写）──────
+$('btnWrite').addEventListener('click',()=>{
+  const data={labels:targets.map(t=>({name:t.name,kind:t.kind,hp:t.hp})),samples:labelSamples,at:Date.now()};
+  try{localStorage.setItem('vd_dataset',JSON.stringify(data));status='标注已写入 /sdcard（演示：localStorage）';}catch(_){status='写入失败';}
+});
+$('btnRead').addEventListener('click',()=>{
+  try{
+    const data=JSON.parse(localStorage.getItem('vd_dataset')||'null');
+    if(!data){status='/sdcard 无标注数据';return;}
+    labelSamples=data.samples||0;status='已从 /sdcard 同步 '+labelSamples+' 个样本';
+  }catch(_){status='同步失败';}
+});
+// ── 端上训练 / 导出（模拟 APK 的端上训练与数据集导出）──────
+$('btnTrain').addEventListener('click',()=>{
+  if(labelSamples<2){status='训练需要至少 2 个样本，请先标注';return;}
+  trained=true;trainAcc=Math.min(0.99,0.5+labelSamples*0.01);
+  status='端上训练完成 '+Math.round(trainAcc*100)+'% · '+labelSamples+' 样本';
+});
+$('btnExport').addEventListener('click',()=>{
+  const data={images:targets.length,samples:labelSamples,yaml:'nc: '+new Set(targets.map(t=>t.kind)).size};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='VisionDataset.json';a.click();
+  status='数据集已导出';
+});
+
+$('btnAdd').addEventListener('click',()=>targets.push(makeTarget()));
+$('btnReset').addEventListener('click',()=>{resetScene();shots=0;hits=0;kills=0;injectCount=0;fireCount=0;camState.yaw=0;camState.pitch=0.12;player.x=0;player.z=0;setPose('stand');locked=null;aimTarget=null;status='瞄准待命';});
+
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);}
+addEventListener('resize',resize);resize();
+let frames=0,fpsT=performance.now(),fps=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-(loop.last||now))/1000);loop.last=now;
+  // 玩家移动（摇杆）：只在地面走，不飞。相对当前相机 yaw 方向前进/横移
+  const spd=player.pose==='prone'?1.6:player.pose==='crouch'?3:5;
+  const fwdX=Math.sin(camState.yaw), fwdZ=Math.cos(camState.yaw);      // 相机前方
+  const rgtX=Math.cos(camState.yaw), rgtZ=-Math.sin(camState.yaw);     // 相机右方
+  player.x+=(-move.y*fwdX + move.x*rgtX)*spd*dt;   // 摇杆上=前进(-y)
+  player.z+=(-move.y*fwdZ + move.x*rgtZ)*spd*dt;
+  // 玩家移动超过 1.5m 就重建周围草丛/树/房子，保证走到哪都有草
+  if(Math.hypot(player.x-(loop.px||0),player.z-(loop.pz||0))>1.5){buildProps();loop.px=player.x;loop.pz=player.z;}
+  // 跳跃
+  if(!player.grounded){player.jumpV-=18*dt;player.jumpY+=player.jumpV*dt;if(player.jumpY<=0){player.jumpY=0;player.jumpV=0;player.grounded=true;setPose('stand');}}
+  // 目标轻微移动
+  for(const t of targets)t.x+=Math.sin(now/1000*t.spd+t.phase)*0.02;
+  const dets=detections();
+  updateAim(now,dets);
+  // 自动开火：与 APK 一致——准星(屏幕中心)压住目标且 autoFire 开时，按间隔自动扣扳机
+  const ctrX=W/2,ctrY=H/2;
+  const onTarget=dets.some(d=>ctrX>=d.box.left&&ctrX<=d.box.right&&ctrY>=d.box.top&&ctrY<=d.box.bottom);
+  if(autoFire&&onTarget&&!fireHeld&&now-lastFire>=fireIntervalMs){fireOnce();lastFire=now;}
+  drawScene(now,dets);
+  updateTargetInfo(dets);
+  frames++;if(now-fpsT>=500){fps=Math.round(frames*1000/(now-fpsT));frames=0;fpsT=now;}
+  $('s-fps').textContent=fps;$('s-det').textContent=dets.length;
+  $('s-lockmode').textContent=globalLock?'全局锁定':(fireLock?'开火锁定':'关闭');
+  $('s-pose').textContent=(player.pose==='stand'?'站':player.pose==='crouch'?'蹲':player.pose==='prone'?'趴':'跳')+' / '+(Math.abs(move.x)+Math.abs(move.y)>0.05?'移动':'停');
+  $('s-inj').textContent=injectCount;$('s-fire').textContent=fireCount;$('s-kill').textContent=kills;
+  $('s-lock').textContent=status;
+  $('s-conf').style.width=(locked?Math.round(fusedConfidence(locked)*100):0)+'%';
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

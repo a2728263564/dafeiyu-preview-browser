@@ -1,0 +1,137 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#222;font-family:'Noto Sans CJK SC',sans-serif}
+canvas{display:block;margin:0 auto 8px}
+</style></head><body>
+<canvas id="c1" width="960" height="540"></canvas>
+<canvas id="c2" width="960" height="620"></canvas>
+<canvas id="c3" width="960" height="540"></canvas>
+<canvas id="c4" width="960" height="700"></canvas>
+<script>
+function save(id,name){fetch('/save?name='+name,{method:'POST',body:document.getElementById(id).toDataURL('image/png')}).then(r=>r.text()).then(t=>console.log(name,t));}
+function rr(g,x,y,w,h,r,fill,stroke,lw){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke();}}
+function scene(g,x,y,w,h){
+ g.fillStyle='#96c3e1';g.fillRect(x,y,w,h*0.42);g.fillStyle='#5c804a';g.fillRect(x,y+h*0.42,w,h*0.58);
+ for(let i=0;i<6;i++){let cx=x+w*(i+0.5)/6,cy=y+h*0.46;g.fillStyle='#285c34';g.beginPath();g.ellipse(cx,cy-15,30,25,0,0,7);g.fill();g.fillStyle='#346e3c';g.beginPath();g.ellipse(cx,cy-35,22,24,0,0,7);g.fill();}
+ g.fillStyle='#786e60';g.fillRect(x+w*0.12,y+h*0.3,w*0.18,h*0.2);
+}
+
+/* ===== 窗口1: ScreenFloatView.onDraw 源码默认状态 ===== */
+{
+ const g=c1.getContext('2d'),w=960,h=540;
+ // 透明棋盘=PixelFormat.TRANSLUCENT，真机叠游戏画面；这里叠示例场景
+ scene(g,0,0,w,h);
+ // 源码: cx=width/2, cy=height/2, radius=assistRadiusPx.coerceIn(30,300) 示例180
+ const cx=w/2,cy=h/2,r=180;
+ // assistCirclePaint argb(150,40,210,255) STROKE width=3 (第62行)
+ g.strokeStyle='rgba(40,210,255,0.588)';g.lineWidth=3;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+ // 第105行: drawText("视觉范围 ${radius}px", cx+r+8, cy) assistTextPaint rgb(255,220,80) 25f
+ g.fillStyle='rgb(255,220,80)';g.font='25px sans-serif';g.textBaseline='middle';g.fillText('视觉范围 '+r+'px',cx+r+8,cy);
+ // 第114行 showBoxesOnScreen=false -> return，不画框；assistTargetValid=false 不画准星
+ save('c1','canvas_fullscreen.png');
+}
+
+/* ===== 窗口2: ScreenPreviewLandscape 横屏控制面板 ===== */
+{
+ const g=c2.getContext('2d'),W=960;
+ // 配色来自源码第128-136行
+ const PANEL_BG='rgba(20,20,34,0.949)',CARD_BG='rgb(38,40,64)',NAV_BG='rgb(28,29,48)';
+ const PURPLE1='rgb(138,92,245)',TEXT1='rgb(238,238,248)',TEXT2='rgb(165,168,195)';
+ const PX=20,PY=10,PW=920,PH=600;
+ rr(g,PX,PY,PW,PH,20,PANEL_BG,'rgba(140,100,230,0.47)',1);
+ g.fillStyle=PURPLE1;g.font='bold 20px sans-serif';g.fillText('👁  Vision Detector',PX+16,PY+30);
+ g.fillStyle='rgb(205,185,255)';g.font='11px sans-serif';g.fillText('  v1.0.0',PX+250,PY+30);
+ g.fillStyle=TEXT2;g.fillText('—',PX+PW-60,PY+30);g.fillText('✕',PX+PW-32,PY+30);
+ // 左侧预览 360dp×230dp，源码第148-149行
+ rr(g,PX+8,PY+44,360,230,8,'rgb(18,20,32)');
+ scene(g,PX+16,PY+52,344,214);
+ g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(PX+16,PY+52,344,214);
+ // 右侧卡片按钮组，源码 flatBtn 文案
+ const cards=[
+  ['敌人','75%','框体颜色','瞄头'],
+  ['锁定','全局锁','自动开火','开火'],
+  ['触摸自检','注入开','视觉圈','纯视觉'],
+  ['自动吸附','吸附范围','提前量','间隔'],
+  ['GPU检测','抓屏','shell连点','多模型'],
+  ['切换模型','导入模型','扫描模型','标注训练'],
+  ['端上训练','清空样本','导出数据集','写sdcard'],
+ ];
+ const CX=PX+378;let cy=PY+48;
+ for(const card of cards){
+  rr(g,CX,cy,PW-388,54,14,CARD_BG);
+  card.forEach((t,j)=>{let bx=CX+8+j*80;let bg=(t==='开火'||t==='清空样本')?'rgb(200,70,90)':(t.includes('GPU')?'rgb(70,110,160)':'rgb(60,62,92)');rr(g,bx,cy+10,72,32,6,bg);g.fillStyle=TEXT1;g.font='11px sans-serif';g.fillText(t,bx+4,cy+31);});
+  cy+=60;
+ }
+ rr(g,CX,cy,PW-388,36,12,NAV_BG);
+ ['模型','训练','样本','设置'].forEach((t,j)=>{g.fillStyle=TEXT2;g.font='12px sans-serif';g.fillText(t,CX+16+j*100,cy+23);});
+ save('c2','canvas_landscape.png');
+}
+
+/* ===== 窗口3: StandalonePreviewView.onDraw 独立采集框 ===== */
+{
+ const g=c3.getContext('2d'),w=960,h=540;
+ scene(g,0,0,w,h);g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(0,0,w,h);
+ // 源码 addView 180x110dp 左下角；这里按比例放大到 420x257 便于看
+ const BX=30,BY=h-257-20,BW=420,BH=257;
+ // borderPaint rgb(150,190,235) STROKE width=3, drawRoundRect radius=12
+ rr(g,BX,BY,BW,BH,12,'rgba(30,34,44,0.9)','rgb(150,190,235)',3);
+ rr(g,BX+6,BY+6,BW-12,BH-12,8,'rgb(58,80,62)');
+ // 源码 检测框 boxPaint rgb(0,220,90) width=2, humanPaint rgb(255,150,40), botPaint rgb(40,220,230);示例坐标
+ [[BX+40,'干员 92%',(0,220,90)],[BX+175,'敌人 81%',(255,150,40)],[BX+300,'干员 76%',(40,220,230)]].forEach(([x,tag,c])=>{
+  g.strokeStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.lineWidth=2;g.strokeRect(x,BY+60,70,140);
+  g.fillStyle=`rgba(0,120,55,0.78)`;g.fillRect(x,BY+46,80,16);g.fillStyle='#fff';g.font='10px sans-serif';g.fillText(tag,x+3,BY+58);
+ });
+ // 源码 autoSnap 吸附圈 argb(150,150,110,245) + 填充 argb(18,150,110,245)
+ const ccx=BX+BW/2,ccy=BY+BH/2,rr2=70;
+ g.strokeStyle='rgba(150,110,245,0.588)';g.lineWidth=2;g.beginPath();g.arc(ccx,ccy,rr2,0,7);g.stroke();
+ g.fillStyle='rgba(150,110,245,0.07)';g.beginPath();g.arc(ccx,ccy,rr2,0,7);g.fill();
+ g.fillStyle='rgb(190,160,255)';g.font='10px sans-serif';g.fillText('吸附范围 180px',ccx-42,ccy-rr2-5);
+ // 源码 assistTargetValid 准星 rgb(255,80,80) + 白圆心
+ g.strokeStyle='rgb(255,80,80)';g.lineWidth=2;g.beginPath();g.moveTo(ccx-14,ccy);g.lineTo(ccx+14,ccy);g.moveTo(ccx,ccy-14);g.lineTo(ccx,ccy+14);g.stroke();
+ g.fillStyle='#fff';g.beginPath();g.arc(ccx,ccy,3,0,7);g.fill();
+ save('c3','canvas_standalone.png');
+}
+
+/* ===== 窗口4: ImGui 面板，严格按 imgui_bridge.cpp State 初值+调用序列 ===== */
+{
+ const g=c4.getContext('2d'),w=960,h=700;
+ g.textBaseline='top';
+ scene(g,0,0,w,h);g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(0,0,w,h);
+ const PX=20,PY=10,PW=410,PH=660;
+ rr(g,PX,PY,PW,PH,10,'rgba(38,28,52,0.94)','rgb(150,110,180)',2);
+ rr(g,PX,PY,PW,34,10,'rgb(58,40,78)');
+ g.fillStyle='rgb(240,235,248)';g.font='bold 18px sans-serif';g.fillText('Vision Detector',PX+14,PY+23);
+ // State 初值（源码第67-81行）：gpu=CPU model=yolo26n-pose-ncnn part=头部 conf=0.35 sens=1 radius=320 visionRadius=180 lead=0.35 interval=120 multi=false
+ const S={label:'person',gpu:'CPU',model:'yolo26n-pose-ncnn',part:'头部',conf:0.35,sens:1,radius:320,visionRadius:180,lead:0.35,interval:120,multi:false,
+  aiAim:true,headshot:true,autoSnap:true,visual:false,lockOnly:false,globalLock:false,autoFire:false,swipe:true,fireLoop:false,injectPaused:false,showParts:false};
+ function cb(x,y,label,on){g.strokeStyle='rgb(170,140,200)';g.lineWidth=1;g.strokeRect(x,y,16,16);if(on){g.fillStyle='rgb(96,70,130)';g.fillRect(x,y,16,16);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x+3,y+8);g.lineTo(x+7,y+13);g.lineTo(x+14,y+3);g.stroke();}g.fillStyle='rgb(225,220,235)';g.font='13px sans-serif';g.fillText(label,x+22,y+1);}
+ function radio(x,y,label,on){g.strokeStyle='rgb(170,140,200)';g.beginPath();g.arc(x+8,y+8,8,0,7);g.stroke();if(on){g.fillStyle='rgb(170,120,220)';g.beginPath();g.arc(x+8,y+8,5,0,7);g.fill();}g.fillStyle='rgb(225,220,235)';g.fillText(label,x+22,y+1);}
+ function slider(x,y,label,val,txt){g.fillStyle='rgb(225,220,235)';g.font='13px sans-serif';g.fillText(label,x,y+11);let by=y+16;rr(g,x,by,360,10,5,'rgb(24,20,32)');rr(g,x,by,360*val,10,5,'rgb(130,90,180)');g.fillStyle='rgb(190,150,230)';g.beginPath();g.arc(x+360*val,by+5,8,0,7);g.fill();g.fillStyle='rgb(200,190,215)';g.font='12px sans-serif';g.fillText(txt,x+366,y+11);}
+ let y=PY+46;
+ cb(PX+14,y,'AI 识别',S.aiAim);cb(PX+170,y,'显示框体',S.headshot);y+=22;
+ g.fillStyle='rgb(115,191,255)';g.font='14px sans-serif';g.fillText('GPU: '+S.gpu,PX+14,y);y+=22;
+ cb(PX+14,y,'自动吸附',S.autoSnap);cb(PX+170,y,'纯视觉',S.visual);y+=22;
+ radio(PX+14,y,'单模型',!S.multi);radio(PX+170,y,'多模型',S.multi);y+=24;
+ g.fillStyle='rgb(210,200,225)';g.font='14px sans-serif';g.fillText('模型列表',PX+14,y);y+=20;
+ g.fillStyle='rgb(150,140,170)';g.font='12px sans-serif';g.fillText('(allModels 初始为空，源码不绘制列表项)',PX+14,y);y+=20;
+ slider(PX+14,y,'灵敏度',S.sens/5,S.sens.toFixed(2));y+=30;
+ slider(PX+14,y,'跟踪圈',S.radius/800,S.radius+' px');y+=30;
+ slider(PX+14,y,'视觉圈',S.visionRadius/300,S.visionRadius+' px');y+=30;
+ slider(PX+14,y,'阈值',S.conf/0.9,(S.conf*100)+'%');y+=30;
+ slider(PX+14,y,'提前',S.lead,S.lead.toFixed(2));y+=30;
+ g.strokeStyle='rgb(110,90,135)';g.beginPath();g.moveTo(PX+14,y);g.lineTo(PX+PW-14,y);g.stroke();y+=8;
+ g.fillStyle='rgb(210,205,225)';g.font='13px sans-serif';
+ ['FPS 0.0   目标 0   推理 0ms   注入 0','目标 '+S.label+'   置信 0.00','框 0.00 0.00 0.00 0.00','模型 '+S.model,'启用 (空)','瞄准 '+S.part+'  阈值 '+S.conf.toFixed(2)+'  提前 '+S.lead.toFixed(2)+'  间隔 '+S.interval+'ms'].forEach(t=>{g.fillText(t,PX+14,y);y+=16;});
+ g.fillStyle='rgb(90,215,115)';g.fillText('(暂无瞄准结果)',PX+14,y);y+=18;
+ g.fillStyle='rgb(225,220,235)';g.fillText('瞄准部位',PX+14,y);y+=18;
+ ['头','胸','腹'].forEach((t,i)=>{rr(g,PX+14+i*62,y,48,24,5,'rgb(96,70,130)','rgb(170,140,200)');g.fillStyle='#fff';g.fillText(t,PX+32+i*62,y+17);});y+=28;
+ cb(PX+14,y,'注入暂停',S.injectPaused);cb(PX+170,y,'部位框',S.showParts);y+=24;
+ g.strokeStyle='rgb(110,90,135)';g.beginPath();g.moveTo(PX+14,y);g.lineTo(PX+PW-14,y);g.stroke();y+=8;
+ g.fillStyle='rgb(200,195,220)';g.font='13px sans-serif';g.fillText('采集画面',PX+14,y);y+=16;
+ rr(g,PX+14,y,360,48,4,'rgb(30,26,38)','rgb(100,80,125)');g.save();g.beginPath();g.rect(PX+16,y+2,356,44);g.clip();scene(g,PX+16,y+2,356,44);g.restore();y+=54;
+ cb(PX+14,y,'锁定',S.lockOnly);cb(PX+110,y,'全局锁',S.globalLock);cb(PX+236,y,'自动开火',S.autoFire);y+=22;
+ cb(PX+14,y,'跟枪',S.swipe);cb(PX+110,y,'shell连点',S.fireLoop);y+=24;
+ g.fillStyle='rgb(210,205,225)';g.fillText('模式 '+(S.multi?'多模型':'单模型'),PX+14,y);cb(PX+170,y,'shell连点',S.fireLoop);y+=24;
+ ['开火','抓屏源','停止'].forEach((t,i)=>{rr(g,PX+14+i*94,y,88,28,6,'rgb(96,70,130)','rgb(170,140,200)');g.fillStyle='#fff';g.font='14px sans-serif';g.fillText(t,PX+38+i*94,y+19);});
+ save('c4','canvas_imgui.png');
+}
+</script></body></html>

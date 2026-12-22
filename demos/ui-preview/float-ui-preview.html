@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>悬浮窗样式预览</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#eef3fb}
+  #scaler{width:1400px;height:800px;position:absolute;left:0;top:0;transform-origin:top left;background:linear-gradient(160deg,#a9c6e8 0%,#bcd3ec 40%,#9fb98f 40%,#8aa878 100%);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  /* 模拟游戏场景背景 */
+  .sky{position:absolute;inset:0 0 60% 0;background:linear-gradient(#7fb0e6,#bcd6f2)}
+  .ground{position:absolute;inset:40% 0 0 0;background:linear-gradient(#9fbe86,#7d9c66)}
+  .bld{position:absolute;background:#c9c4b8;border:2px solid #a9a396;box-shadow:8px 8px 0 rgba(0,0,0,.12)}
+  .b1{left:120px;top:230px;width:170px;height:150px}
+  .b2{right:200px;top:200px;width:210px;height:180px}
+  .tree{position:absolute;width:0;height:0;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:110px solid #4f7a48}
+  .t1{left:60px;top:130px}.t2{left:420px;top:180px;transform:scale(.7)}.t3{right:80px;top:140px;transform:scale(1.1)}
+  /* 检测框（画在场景上） */
+  .det{position:absolute;border:2px solid #2fae74;background:rgba(47,174,116,.08);border-radius:4px}
+  .det.lock{border-color:#e8453c;background:rgba(232,69,60,.1);border-width:3px}
+  .det .tag{position:absolute;top:-22px;left:-2px;background:#2fae74;color:#fff;font-size:12px;padding:2px 8px;border-radius:5px;white-space:nowrap;font-weight:600}
+  .det.lock .tag{background:#e8453c}
+  .d1{left:600px;top:300px;width:70px;height:190px}
+  .d2{left:840px;top:330px;width:64px;height:170px}
+  .d3{left:330px;top:360px;width:60px;height:150px}
+  /* 准星（屏幕中心） */
+  .cross{position:absolute;left:700px;top:400px;width:34px;height:34px;transform:translate(-50%,-50%)}
+  .cross::before,.cross::after{content:"";position:absolute;background:#e8453c;box-shadow:0 0 4px rgba(0,0,0,.4)}
+  .cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+  .cross::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+  .cross i{position:absolute;inset:6px;border:2px solid #e8453c;border-radius:50%}
+  .cross b{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#e8453c;border-radius:50%;transform:translate(-50%,-50%)}
+  /* 弹道虚线 */
+  .tracer{position:absolute;left:700px;top:400px;width:120px;height:1px;border-top:2px dashed rgba(255,220,120,.8);transform-origin:0 0;transform:rotate(-28deg)}
+
+  /* ===== 悬浮窗（横屏分栏，白蓝玻璃）===== */
+  .float{position:absolute;right:24px;top:24px;width:660px;border-radius:18px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);border:2px solid rgba(130,180,235,.7);box-shadow:0 18px 44px rgba(30,60,110,.28);overflow:hidden;display:flex}
+  .col{display:flex;flex-direction:column;padding:9px}
+  .col.left{width:250px;gap:7px;border-right:1px solid rgba(130,180,235,.4)}
+  .col.right{flex:1;gap:6px}
+  .title{height:36px;background:linear-gradient(90deg,#5b9be8,#7fb6f0);border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px;padding:0 11px;color:#fff;font-weight:700;font-size:13px;margin:-9px -9px 0}
+  .arrow{font-size:13px;opacity:.95}
+  .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 5px #22c55e}
+  .shz{font-size:10px;margin-left:auto;font-family:monospace;opacity:.95}
+  .preview{width:232px;height:132px;border-radius:10px;background:linear-gradient(#8fbce8 45%,#87a66d 45%);border:1px solid rgba(130,180,235,.7);position:relative;overflow:hidden}
+  .preview .mini-det{position:absolute;border:2px solid #e8453c;left:96px;top:34px;width:34px;height:78px}
+  .preview .mini-det::after{content:"干员 87%";position:absolute;top:-16px;left:-2px;background:#e8453c;color:#fff;font-size:8px;padding:1px 4px;border-radius:3px;white-space:nowrap}
+  .preview .mini-cross{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
+  .preview .mini-cross::before,.preview .mini-cross::after{content:"";position:absolute;background:#e8453c}
+  .preview .mini-cross::before{left:50%;top:0;width:1.5px;height:100%;transform:translateX(-50%)}
+  .preview .mini-cross::after{top:50%;left:0;height:1.5px;width:100%;transform:translateY(-50%)}
+  .stats{font-size:10px;color:#2c5fd0;font-family:monospace;background:rgba(255,255,255,.5);border-radius:8px;padding:5px 7px;line-height:1.5}
+  .grp-title{font-size:10.5px;color:#2c5fd0;font-weight:700;margin-top:2px}
+  .btnrow{display:flex;gap:5px}
+  .btn{flex:1;min-width:0;border-radius:8px;border:1px solid rgba(120,170,225,.6);background:rgba(255,255,255,.75);color:#2c5fd0;font-size:10px;font-weight:600;text-align:center;padding:6px 2px;white-space:nowrap}
+  .btn.on{background:linear-gradient(145deg,#6fa8ef,#3f7fe0);color:#fff;border-color:transparent}
+  .btn.lock{background:linear-gradient(145deg,#f07a72,#e8453c);color:#fff;border-color:transparent}
+  .btn.fire{background:linear-gradient(145deg,#f58880,#d9332b);color:#fff;border-color:transparent;font-size:11px}
+  .btn.cyan{background:rgba(210,240,248,.9)}
+  .btn.green{background:rgba(210,242,222,.9)}
+  .btn.amber{background:rgba(252,240,205,.9)}
+  /* 缩回小条 */
+  .minibar{position:absolute;right:24px;top:24px;background:rgba(255,255,255,.7);border:2px solid rgba(120,180,235,.7);border-radius:14px;padding:6px 12px;color:#2c5fd0;font-size:11px;font-weight:700;box-shadow:0 8px 20px rgba(30,60,110,.2)}
+  .resize{position:absolute;right:24px;bottom:24px;width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.75);border:2px solid #5b9be8}
+  .resize::after{content:"";position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-right:2px solid #5b9be8;border-bottom:2px solid #5b9be8}
+  /* 游戏开火键触摸点（真实注入目标：autoFire 定时 tap 此坐标） */
+  .firekey{position:absolute;left:560px;top:600px;width:70px;height:70px;border-radius:50%;border:3px dashed #fff;background:rgba(232,69,60,.35);box-shadow:0 0 0 3px rgba(232,69,60,.4),0 4px 14px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .firekey::before,.firekey::after{content:"";position:absolute;background:#fff}
+  .firekey::before{width:2px;height:100%;left:50%;transform:translateX(-50%)}
+  .firekey::after{height:2px;width:100%;top:50%;transform:translateY(-50%)}
+  .firekey span{position:relative;background:rgba(180,30,25,.85);border-radius:10px;padding:2px 7px;z-index:2;white-space:nowrap}
+  .fk-label{position:absolute;left:640px;top:672px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.7);line-height:1.4}
+  .cap{position:absolute;left:24px;bottom:22px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="scaler">
+  <div class="sky"></div><div class="ground"></div>
+  <div class="bld b1"></div><div class="bld b2"></div>
+  <div class="tree t1"></div><div class="tree t2"></div><div class="tree t3"></div>
+
+  <div class="det d1 lock"><span class="tag">红狼 91% · 12m</span></div>
+  <div class="det d2"><span class="tag">bot 78% · 16m</span></div>
+  <div class="det d3"><span class="tag">威龙 84% · 20m</span></div>
+  <div class="tracer"></div>
+  <div class="cross"><i></i><b></b></div>
+  <div class="firekey"><span>开火键</span></div>
+  <div class="fk-label">自动开火 = 定时点击此坐标<br>input tap 86% · 72%（可调）</div>
+
+  <div class="float">
+    <div class="col left">
+      <div class="title"><span class="arrow">▶</span><span class="dot"></span>VisionDetector<span class="shz">Shizuku ✓ · 注入开</span></div>
+      <div class="preview"><div class="mini-det"></div><div class="mini-cross"></div></div>
+      <div class="stats">FPS 60 · 12ms · 目标 3<br>跟枪 128 次 · 开火 24 次 · 推断击杀 3<br>已锁定 红狼 91%（YOLO 真实检测）</div>
+      <div class="grp-title">▸ AIM · 自动瞄准</div>
+      <div class="btnrow"><div class="btn on">AI瞄准：开</div><div class="btn on">瞄头</div></div>
+      <div class="btnrow"><div class="btn">锁定：关</div><div class="btn">目标：任意</div></div>
+      <div class="btnrow"><div class="btn on">全局锁：开</div><div class="btn">开火锁：关</div></div>
+      <div class="btnrow"><div class="btn amber">自动开火：开</div><div class="btn fire">开火</div></div>
+      <div class="btnrow"><div class="btn cyan" style="font-size:9px">⊕ 开火键取点（拖动设定）：86%·72%</div></div>
+    </div>
+    <div class="col right">
+      <div class="title" style="margin-top:-9px"><span>▸ MODEL · 模型</span></div>
+      <div class="btnrow"><div class="btn">启用：yolo11n</div><div class="btn green">多模型：开</div></div>
+      <div class="btnrow"><div class="btn">切换模型</div><div class="btn">导入模型</div></div>
+      <div class="btnrow"><div class="btn cyan">扫描模型</div><div class="btn">灵敏度 1.0x</div></div>
+      <div class="grp-title" style="margin-top:6px">▸ TRAIN · 训练 / BOT</div>
+      <div class="btnrow"><div class="btn">标注训练</div><div class="btn green">端上训练</div></div>
+      <div class="btnrow"><div class="btn">样本过滤：开</div><div class="btn">清空样本</div></div>
+      <div class="btnrow"><div class="btn">导出数据集</div><div class="btn cyan">识别：开</div></div>
+      <div class="btnrow"><div class="btn">标注：红狼</div><div class="btn">清BOT</div></div>
+      <div class="stats" style="margin-top:6px">样本 24 · 端上模型已训练<br>数据集 18 张 · 1.2MB</div>
+    </div>
+  </div>
+
+  <div class="cap">横屏悬浮窗 · 白蓝玻璃 · 真实版：统计只记真实注入动作 · 击杀为画面消失推断（非游戏血量）· 开火键取点</div>
+</div>
+<script>
+  function fit(){
+    const s=Math.min(window.innerWidth/1400, window.innerHeight/800);
+    document.getElementById('scaler').style.transform='scale('+s+')';
+    document.body.style.height=(800*s)+'px';
+  }
+  addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>

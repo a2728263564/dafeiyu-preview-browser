@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Noto Sans CJK SC',sans-serif}
+body{background:#3a3f38;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.screen-label{color:#ccc;font-size:13px}
+/* 模拟竖屏屏幕可视区：短边1600 -> 面板宽92% = 1472px，这里按比例缩放到展示宽度 */
+.viewport{width:920px;height:100%;border:2px dashed #888;padding:8px;position:relative}
+/* 面板：源码 PANEL_BG argb(242,20,20,34) */
+.panel{width:92%;background:rgba(20,20,34,.949);border:1px solid rgba(140,100,230,.47);border-radius:20px;padding:8px;
+  display:flex;flex-direction:column;gap:8px}
+/* 横向分栏：预览 weight=1, 控件 weight=1.25 */
+.mainrow{display:flex;gap:8px;align-items:flex-start}
+.preview{flex:1;height:230px;background:#121420;border-radius:12px;position:relative;overflow:hidden}
+.preview .scene{position:absolute;inset:0;background:linear-gradient(#96c3e1 0 42%,#5c804a 42% 100%)}
+.preview .tree{position:absolute;background:#285c34;border-radius:50%}
+.preview .box{position:absolute;border:2px solid #00dc5a}
+.controls{flex:1.25;display:flex;flex-direction:column;gap:7px;min-width:0}
+/* 标题+状态 */
+.title{color:#8a5cf5;font-size:16px;font-weight:bold;display:flex;justify-content:space-between}
+.title .v{color:#cdb9ff;font-size:10px}
+.status{background:#1e2034;border-radius:10px;padding:6px 10px;color:#eee;font-size:12px;display:flex;justify-content:space-between}
+.status .g{color:#4cdc8c}
+/* 内容：导航 + 页面容器 */
+.content{display:flex;gap:8px}
+.nav{width:104px;flex-shrink:0;background:#1c1d30;border-radius:12px;display:flex;flex-direction:column;gap:2px;padding:4px}
+.nav div{color:#a5a8c3;font-size:11px;padding:8px 6px;border-radius:8px;text-align:center}
+.nav div.on{background:#5a3ca0;color:#fff}
+.pages{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card{background:#262840;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.row .name{color:#eee;font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;background:#3c3e5c;white-space:nowrap}
+.chip.p{background:#6c44dc}.chip.r{background:#c8465a}.chip.g{background:#466e9c}
+.slider{height:5px;background:#464869;border-radius:3px;position:relative;width:70px;flex:none;min-width:70px}
+.slider .f{height:100%;background:#8a5cf5;border-radius:3px;width:40%}
+.slider .t{position:absolute;left:40%;top:-4px;width:13px;height:13px;background:#a56fe0;border-radius:50%}
+.btnrow{display:flex;gap:5px;flex-wrap:wrap}
+.btnrow .chip{flex:1;text-align:center}
+</style></head><body>
+<div class="screen-label">竖屏持握平板 · 固定横屏面板（窗口=屏幕短边92%，weight 分栏，右侧完整可见）</div>
+<div class="viewport">
+<div class="panel">
+  <div class="title"><span>👁 Vision Detector <span class="v">v1.0.0</span></span><span>— ✕</span></div>
+  <div class="status"><span>⚡ FPS: 30 延迟: 18ms</span><span class="g">● 识别中</span></div>
+  <div class="mainrow">
+    <div class="preview">
+      <div class="scene"></div>
+      <div class="tree" style="left:12%;top:18%;width:60px;height:52px"></div>
+      <div class="tree" style="left:45%;top:14%;width:70px;height:58px"></div>
+      <div class="tree" style="left:72%;top:20%;width:56px;height:48px"></div>
+      <div class="box" style="left:18%;top:38%;width:70px;height:110px"></div>
+      <div class="box" style="left:55%;top:42%;width:80px;height:100px"></div>
+      <div class="box" style="right:8%;top:40%;width:62px;height:95px"></div>
+    </div>
+    <div class="controls">
+      <div class="content">
+        <div class="nav">
+          <div class="on">◉ 主界面</div><div>⚙ 识别设置</div><div>🎨 显示设置</div><div>🔧 高级设置</div><div>ⓘ 关于</div>
+        </div>
+        <div class="pages">
+          <div class="card">
+            <div class="row"><span class="name">AI 识别</span><span class="chip p">开</span></div>
+            <div class="row"><span class="name">识别目标</span><span class="chip">人物</span></div>
+            <div class="row"><span class="name">识别灵敏度</span><span class="chip">75%</span></div>
+            <div class="row"><span class="name">显示框体</span><span class="chip p">开</span></div>
+            <div class="row"><span class="name">框体颜色</span><span class="chip">绿色</span></div>
+            <div class="row"><span class="name">跟踪圈</span><div class="slider"><div class="f"></div><div class="t"></div></div><span class="chip">180px</span></div>
+            <div class="row"><span class="name">GPU状态</span><span class="chip g">Vulkan·1GPU</span></div>
+            <div class="row"><span class="name">运行模式</span><span class="chip">单模型</span></div>
+            <div class="row"><span class="name">锁定模式</span><span class="chip">关</span></div>
+            <div class="row"><span class="name">全局锁定</span><span class="chip">关</span></div>
+            <div class="row"><span class="name">自动开火</span><span class="chip r">关</span></div>
+            <div class="row"><span class="name">瞄准部位</span><span class="chip">头部</span></div>
+          </div>
+          <div class="card">
+            <div class="row"><span class="name">模型单选</span></div>
+            <div class="btnrow"><span class="chip p">● yolo26n-pose-ncnn</span></div>
+            <div class="btnrow"><span class="chip">○ yolo5-lite</span><span class="chip">○ yolo26n</span></div>
+          </div>
+          <div class="btnrow"><span class="chip p">▶ 开始识别</span><span class="chip">⌖ 重置设置</span><span class="chip r">■ 停止识别</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

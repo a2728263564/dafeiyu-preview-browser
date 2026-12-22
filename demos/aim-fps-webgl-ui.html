@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>三角洲 · WebGL 悬浮窗（功能一比一）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101e;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;touch-action:none;background:#87b8e8}
+  canvas{position:absolute;inset:0;width:1280px;height:720px;display:block}
+  #overlay{position:absolute;inset:0;pointer-events:none;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+  .lbl{position:absolute;color:#2c5fd0;font-weight:700;white-space:nowrap;transform:translate(-50%,-50%);font-size:11px}
+  .lbl.white{color:#fff}.lbl.red{color:#c0392b}.lbl.small{font-size:10px;font-weight:600}
+  .tip{position:absolute;left:10px;top:8px;color:rgba(255,255,255,.7);font-size:10px;pointer-events:none;text-shadow:0 1px 3px #000}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="overlay"><div class="tip">WebGL 悬浮窗 · 面板/按钮由 WebGL 绘制并可点击 · 功能与 APK 一致</div></div>
+</div>
+<script>
+"use strict";
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ═══════════ WebGL 基础设施（纯色）═══════════
+const canvas=document.getElementById('gl'),overlay=document.getElementById('overlay');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.body.innerHTML='<p style="color:#fff;padding:20px">浏览器不支持 WebGL</p>';}
+const VS=`attribute vec2 aPos;attribute vec4 aCol;varying vec4 vCol;void main(){vCol=aCol;gl_Position=vec4(aPos,0.0,1.0);}`;
+const FS=`precision mediump float;varying vec4 vCol;void main(){gl_FragColor=vCol;}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const aPos=gl.getAttribLocation(prog,'aPos'),aCol=gl.getAttribLocation(prog,'aCol'),buf=gl.createBuffer();
+let V=[];
+function vtx(x,y,c){V.push(x,y,c[0],c[1],c[2],c[3]);}
+function tri(p1,p2,p3,c){vtx(p1[0],p1[1],c);vtx(p2[0],p2[1],c);vtx(p3[0],p3[1],c);}
+function quadC(p1,p2,p3,p4,c){tri(p1,p2,p3,c);tri(p1,p3,p4,c);}
+// 所有 UI 函数接收虚拟像素坐标(W×H)，内部转 NDC
+const W=1280,H=720;
+function ndc(px,py){return [px/W*2-1,1-py/H*2];}
+function rectFill(x1,y1,x2,y2,c){const a=ndc(x1,y1),b=ndc(x2,y2);quadC([a[0],b[1]],[b[0],b[1]],[b[0],a[1]],[a[0],a[1]],c);}
+function rectGrad(x1,y1,x2,y2,ct,cb){const a=ndc(x1,y1),b=ndc(x2,y2);tri([a[0],b[1]],[b[0],b[1]],[b[0],a[1]],ct); /*简化*/ tri([a[0],b[1]],[b[0],a[1]],[a[0],a[1]],ct);}
+function thickLineV(x1,y1,x2,y2,w,c){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ww=w/W*2,nx=-dy/L*ww,ny=dx/L*ww;quadC([x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny],c);}
+function thickLine(x1,y1,x2,y2,w,c){const a=ndc(x1,y1),b=ndc(x2,y2);thickLineV(a[0],a[1],b[0],b[1],w,c);}
+function dashLine(x1,y1,x2,y2,w,c,d){const a=ndc(x1,y1),b=ndc(x2,y2),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let t=0;while(t<L){const e=Math.min(t+d,L);thickLineV(a[0]+ux*t,a[1]+uy*t,a[0]+ux*e,a[1]+uy*e,w,c);t+=d*1.8;}}
+function rectOutline(x1,y1,x2,y2,w,c){thickLine(x1,y1,x2,y1,w,c);thickLine(x2,y1,x2,y2,w,c);thickLine(x2,y2,x1,y2,w,c);thickLine(x1,y2,x1,y1,w,c);}
+function cross(x,y,r,w,c){thickLine(x-r,y,x+r,y,w,c);thickLine(x,y-r,x,y+r,w,c);}
+function roundRect(x1,y1,x2,y2,r,c,seg=5){
+  // 在 NDC 空间构造：主矩形十字 + 4 角三角扇，全部朝同一圆心扇出
+  const a=ndc(x1,y1),b=ndc(x2,y2),L=a[0],R=b[0],T=a[1],B=b[1],rr=Math.min(r/W*2,(T-B)/2,(R-L)/2);
+  // 两个主矩形（NDC 直接画）
+  quadC([L+rr,T],[R-rr,T],[R-rr,B],[L+rr,B],c);
+  quadC([L,T-rr],[R,T-rr],[R,B+rr],[L,B+rr],c);
+  // 四角：圆心 + 扇到圆弧（角度按 NDC 坐标，y 向上）
+  const corners=[[R-rr,T-rr,0,90],[L+rr,T-rr,90,180],[L+rr,B+rr,180,270],[R-rr,B+rr,270,360]];
+  for(const [cx,cy,a0,a1] of corners){
+    for(let i=0;i<seg;i++){const t1=(a0+(a1-a0)*i/seg)*Math.PI/180,t2=(a0+(a1-a0)*(i+1)/seg)*Math.PI/180;
+      tri([cx,cy],[cx+Math.cos(t1)*rr,cy+Math.sin(t1)*rr],[cx+Math.cos(t2)*rr,cy+Math.sin(t2)*rr],c);}
+  }
+}
+function poly(pts,c){const ps=pts.map(p=>ndc(p[0],p[1]));for(let i=1;i<ps.length-1;i++)tri(ps[0],ps[i],ps[i+1],c);}
+
+// ═══════════ 地形（高度场，角色可走）═══════════
+function terrainH(x,z){
+  return Math.sin(x*.14+.6)*1.3+Math.cos(z*.12+.3)*1.4+Math.sin((x+z)*.06+.9)*1.8+Math.sin(x*.33+.7)*.25+Math.cos(z*.29+.1)*.25;
+}
+const TERR_CELL=2.5,TERR_RAD=90;
+const _hc=new Map(),_sc=new Map();
+function gridH(i,j){const k=i*100003+j;let v=_hc.get(k);if(v===undefined){if(_hc.size>40000)_hc.clear();v=terrainH(i*TERR_CELL,j*TERR_CELL);_hc.set(k,v);}return v;}
+const SUN=[-.45,.85,.35],sunL=Math.hypot(SUN[0],SUN[1],SUN[2]);
+function gridShade(i,j){const k=i*100003+j;let v=_sc.get(k);if(v!==undefined)return v;
+  const dx=(gridH(i+1,j)-gridH(i-1,j))/(2*TERR_CELL),dz=(gridH(i,j+1)-gridH(i,j-1))/(2*TERR_CELL);
+  const nl=Math.hypot(dx,1,dz);
+  v=Math.max(.5,Math.min(1.28,.7+.55*((-dx*SUN[0]+SUN[1]-dz*SUN[2])/(nl*sunL))));
+  if(_sc.size>40000)_sc.clear();_sc.set(k,v);return v;}
+
+// ═══════════ 世界 / 相机（第三人称）═══════════
+const F=900,player={x:0,z:0,y:0,pose:'stand',jumpY:0,jumpV:0,grounded:true};
+const cam={dist:6.5,height:2.6},POSE_H={stand:1.75,crouch:1.15,prone:0.55},camState={yaw:0,pitch:0.12};
+const camB={x:0,y:0,z:0,cy:1,sy:0,cp:1,sp:0};
+function updateCamB(){
+  camB.cy=Math.cos(camState.yaw);camB.sy=Math.sin(camState.yaw);
+  camB.cp=Math.cos(camState.pitch);camB.sp=Math.sin(camState.pitch);
+  camB.x=player.x;camB.z=player.z-cam.dist;
+  camB.y=player.y+POSE_H[player.pose]+cam.height+player.jumpY;
+  const gy=terrainH(camB.x,camB.z)+.8;if(camB.y<gy)camB.y=gy; // 相机不钻进山坡
+}
+function camSpace(wx,wy,wz){
+  const dx=wx-camB.x,dy=wy-camB.y,dz=wz-camB.z;
+  const rx=dx*camB.cy-dz*camB.sy,rz0=dx*camB.sy+dz*camB.cy;
+  return [rx,dy*camB.cp-rz0*camB.sp,dy*camB.sp+rz0*camB.cp];
+}
+function proj(wx,wy,wz){
+  const dx=wx-camB.x,dy=wy-camB.y,dz=wz-camB.z;
+  const rx=dx*camB.cy-dz*camB.sy,rz0=dx*camB.sy+dz*camB.cy;
+  const ry=dy*camB.cp-rz0*camB.sp,rz=dy*camB.sp+rz0*camB.cp;
+  if(rz<.5)return{sx:-9999,sy:-9999,z:rz};
+  return{sx:W/2+(rx/rz)*F,sy:H/2-(ry/rz)*F,z:rz};
+}
+const NAMES=['骇爪','威龙','乌鲁鲁','露娜','蜂医','红狼','牧羊人','蛊','深蓝','无名','疾风','银翼','比特','蝶','回响','液氮','旅人','野火'];
+let targets=[],props=[],seq=0;
+function rnd(a,b){return a+Math.random()*(b-a);}
+function makeTarget(){const bot=Math.random()<.4,x=rnd(-12,12),z=rnd(12,34);return{id:++seq,x,z,y:terrainH(x,z),kind:bot?'bot':'干员',name:NAMES[seq%NAMES.length],h:POSE_H.stand,phase:rnd(0,6.28),spd:rnd(.4,1.1),score:rnd(.6,.96),match:Math.random()<.6?rnd(.45,.94):0,hp:100,maxHp:bot?80:100};}
+function hash(a,b){let h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h);}
+function buildProps(){props=[];const pz=player.z,px=player.x;
+  const add=p=>{p.y=terrainH(p.x,p.z);props.push(p);};
+  for(let k=0;k<4;k++){const gz=Math.round((pz+10+k*16)/16)*16,gx=(hash(gz,1)-.5)*20;add({type:'house',x:gx,z:gz,w:4+hash(gz,2)*2.5,h:3+hash(gz,3)*1.5});}
+  for(let gz=Math.floor((pz-10)/8)*8;gz<pz+50;gz+=8)for(let gx=Math.floor((px-22)/8)*8;gx<px+22;gx+=8){
+    if(hash(gx,gz)<.45)continue;if(Math.abs(gx-px)<3&&gz>pz&&gz<pz+16)continue;add({type:'tree',x:gx+(hash(gx,gz+7)-.5)*4,z:gz+(hash(gz,gx+7)-.5)*4,h:3+hash(gx,gz+3)*2});}
+  for(let gz=Math.floor((pz-6)/3)*3;gz<pz+46;gz+=3)for(let gx=Math.floor((px-20)/3)*3;gx<px+20;gx+=3){
+    if(hash(gx+91,gz+37)<.45)continue;add({type:'grass',x:gx+(hash(gx,gz)-.5)*3,z:gz+(hash(gz,gx)-.5)*3,h:.4+hash(gx,gz+5)*.6});}
+}
+function resetScene(){seq=0;targets=[makeTarget(),makeTarget(),makeTarget(),makeTarget(),makeTarget()];buildProps();}
+resetScene();
+function detTarget(t){const top=proj(t.x,t.y+t.h*.96,t.z),bot=proj(t.x,t.y-.02,t.z);if(top.z<.5)return null;const s=Math.max(.4,Math.min(2.2,10/top.z)),pad=5*s;return{t,box:{left:top.sx-20*s-pad,top:top.sy-4*s-pad,right:top.sx+20*s+pad,bottom:bot.sy+pad},kind:t.kind,name:t.name,dist:t.z,score:t.score,matchScore:t.match};}
+function detections(){updateCamB();return targets.map(detTarget).filter(d=>d&&d.box.right>0&&d.box.left<W&&d.box.bottom>0&&d.box.top<H);}
+
+// ═══════════ 算法（与 APK 一比一）═══════════
+let aimPart='头部',sensitivity=1,injectMs=120,showParts=true;
+let globalLock=true,fireLock=false,fireLockUntil=0,autoFire=true;
+let filterLabel='',lastInject=0,injectCount=0,fireCount=0,lastFire=0,fireIntervalMs=180;
+let fireKeyX=0.5469,fireKeyY=0.8889;const GAME_FIRE={x:0.5469,y:0.8889,r:0.045};
+function fireKeyHit(){return Math.hypot(fireKeyX-GAME_FIRE.x,fireKeyY-GAME_FIRE.y)<=GAME_FIRE.r;}
+let locked=null,aimTarget=null,status='瞄准待命',kills=0,missStreak=0,lastLockCx=-1,lastLockCy=-1,manualLookUntil=0;
+function fusedConfidence(d){return d.matchScore>0?d.score*.4+d.matchScore*.6:d.score;}
+function bodyParts(box){const w=box.right-box.left,h=box.bottom-box.top,x=box.left,y=box.top;if(w<=0||h<=0)return[];const p=(n,t,b,wr)=>{const pw=w*wr,px=x+(w-pw)/2;return{name:n,left:px,top:y+h*t,right:px+pw,bottom:y+h*b};};return[p('头部',0,.18,.42),p('胸部',.18,.45,.72),p('腹部',.45,.68,.66)];}
+function aimPoint(box,part,fb){const p=bodyParts(box).find(q=>q.name===part);return p?{x:(p.left+p.right)/2,y:(p.top+p.bottom)/2}:{x:(box.left+box.right)/2,y:fb};}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function updateAim(now,dets){
+  const cx=W/2,cy=H/2,pool=dets.filter(d=>!filterLabel||(filterLabel==='干员'?d.kind==='干员':d.kind===filterLabel));
+  let best=null,bd=Infinity;
+  for(const d of pool){const dx=(d.box.left+d.box.right)/2-cx,dy=(d.box.top+d.box.bottom)/2-cy,ds=dx*dx+dy*dy;if(ds<bd){bd=ds;best=d;}}
+  if(!best){if(lastLockCx>=0){missStreak++;if(missStreak>=3){kills++;lastLockCx=-1;missStreak=0;status='目标消失·视觉推断击杀+1';}}if(!status.includes('消失'))status='无匹配目标';return;}
+  missStreak=0;const bcx=(best.box.left+best.box.right)/2,bcy=(best.box.top+best.box.bottom)/2;
+  if(lastLockCx<0||Math.abs(bcx-lastLockCx)>W*.08||Math.abs(bcy-lastLockCy)>H*.08){lastLockCx=bcx;lastLockCy=bcy;}
+  const ap=aimPoint(best.box,aimPart,best.box.top+(best.box.bottom-best.box.top)*.18);locked=best;aimTarget=ap;
+  const shouldTrack=(globalLock||(fireLock&&now<fireLockUntil))&&now>=manualLookUntil;
+  if(shouldTrack){camState.yaw+=Math.atan2(ap.x-cx,F)*.22;camState.pitch=clamp(camState.pitch-Math.atan2(ap.y-cy,F)*.22,-.55,.45);if(now-lastInject>=injectMs){lastInject=now;injectCount++;}}
+}
+let bullets=[],impacts=[],tracers=[],muzzleFlash=0;
+function aimPointOf(d){return aimPoint(d.box,aimPart,d.box.top+(d.box.bottom-d.box.top)*.18);}
+function fireOnce(){
+  const now=performance.now();
+  if(!fireKeyHit()){status='开火键未对准 · 注入点('+(fireKeyX*100|0)+'%·'+(fireKeyY*100|0)+'%) 点空了';return;}
+  if(fireLock){fireLockUntil=now+220;if(locked){const de=detections().find(d=>d.t===locked.t);if(de){const p=aimPointOf(de);camState.yaw+=Math.atan2(p.x-W/2,F);camState.pitch=clamp(camState.pitch-Math.atan2(p.y-H/2,F),-.55,.45);}}}
+  const spread=6,ix=W/2+(Math.random()*2-1)*spread,iy=H/2+(Math.random()*2-1)*spread;
+  const dets=detections();let hitD=null;
+  for(const d of dets)if(ix>=d.box.left&&ix<=d.box.right&&iy>=d.box.top&&iy<=d.box.bottom){if(!hitD||((d.box.left+d.box.right)/2-ix)**2+((d.box.top+d.box.bottom)/2-iy)**2<((hitD.box.left+hitD.box.right)/2-ix)**2+((hitD.box.top+hitD.box.bottom)/2-iy)**2)hitD=d;}
+  if(hitD)impacts.push({x:ix,y:iy,t0:now,c:[1,.4,.32,1]});
+  const muzzle={x:W/2,y:H/2};
+  const aimDir=aimTarget||{x:ix,y:iy},ddx=aimDir.x-muzzle.x,ddy=aimDir.y-muzzle.y,ddl=Math.hypot(ddx,ddy);
+  let ex=muzzle.x,ey=muzzle.y;
+  if(ddl>12){const len=Math.min(ddl,260);ex=muzzle.x+ddx/ddl*len;ey=muzzle.y+ddy/ddl*len;}
+  bullets.push({sx:muzzle.x,sy:muzzle.y,tx:ex,ty:ey,t0:now,dur:170});tracers.push({sx:muzzle.x,sy:muzzle.y,tx:ex,ty:ey,t0:now});
+  muzzleFlash=now;fireCount++;status=hitD?('已开火·'+(hitD.kind||hitD.name)+'（真实 tap）'):'已开火·未对准（真实 tap）';
+}
+
+// ═══════════ 场景绘制 ═══════════
+const C={skyT:[.42,.66,.92,1],skyB:[.82,.90,.99,1],grass:[.36,.55,.34,1],grass2:[.42,.60,.38,1],grid:[.55,.72,.52,.35],house:[.72,.70,.66,1],houseSide:[.58,.56,.52,1],roof:[.45,.42,.46,1],trunk:[.42,.32,.22,1],leaf:[.24,.48,.26,1],leaf2:[.30,.55,.30,1],bush:[.30,.52,.28,1],body:[.42,.47,.56,1],bodyBot:[.35,.58,.64,1],head:[.86,.72,.58,1],box:[.18,.72,.45,1],lock:[.92,.32,.32,1],part:[.96,.72,.18,.9]};
+function drawBox(wx,wz,w,h,c){const gy=terrainH(wx,wz),fbl=proj(wx-w/2,gy,wz),fbr=proj(wx+w/2,gy,wz),ftl=proj(wx-w/2,gy+h,wz),ftr=proj(wx+w/2,gy+h,wz),bbl=proj(wx-w/2,gy,wz+w),bbr=proj(wx+w/2,gy,wz+w),btl=proj(wx-w/2,gy+h,wz+w),btr=proj(wx+w/2,gy+h,wz+w);if(fbl.z<.5||bbl.z<.5)return;
+  quadC(ndc(ftl.sx,ftl.sy),ndc(ftr.sx,ftr.sy),ndc(fbr.sx,fbr.sy),ndc(fbl.sx,fbl.sy),c);
+  quadC(ndc(ftr.sx,ftr.sy),ndc(btr.sx,btr.sy),ndc(bbr.sx,bbr.sy),ndc(fbr.sx,fbr.sy),C.houseSide);
+  quadC(ndc(ftl.sx,ftl.sy),ndc(btl.sx,btl.sy),ndc(btr.sx,btr.sy),ndc(ftr.sx,ftr.sy),C.roof);}
+function drawTree(p){const by=p.y||0,base=proj(p.x,by,p.z),top=proj(p.x,by+p.h,p.z);if(base.z<.5)return;const tw=Math.max(1,12/base.z*10);rectFill(base.sx-tw,base.sy,base.sx+tw,top.sy,C.trunk);
+  for(let k=0;k<3;k++){const yBot=top.sy+(base.sy-top.sy)*(.5+k*.2),apexY=yBot-(base.sy-top.sy)*.35,rad=60/top.z*10;poly([[top.sx,apexY],[top.sx-rad,yBot],[top.sx+rad,yBot]],k%2?C.leaf:C.leaf2);}}
+function drawGrass(p){const by=p.y||0,b=proj(p.x,by,p.z),t=proj(p.x,by+p.h,p.z);if(b.z<.5)return;poly([[b.sx-8,b.sy],[b.sx+8,b.sy],[t.sx,t.sy]],C.bush);}
+// ═══════════ 高度场地形渲染 ═══════════
+function triC3(a,b,c){vtx(a.sx,a.sy,a.c);vtx(b.sx,b.sy,b.c);vtx(c.sx,c.sy,c.c);}
+function terrainCornerColor(q){
+  const d=q.rz,fog=Math.max(0,Math.min(.95,(d-20)/72));
+  const t=Math.max(0,Math.min(1,(q.h+4.2)/8.4));
+  const br=.33+.13*t,bg=.52+.09*t,bb=.32+.04*t;
+  // 雾色取该点屏幕高度对应的天空渐变，远处地形边缘无缝融进天空
+  const st=Math.max(0,Math.min(1,.5+(q.ry/q.rz)*F/H));
+  const sr=C.skyB[0]+(C.skyT[0]-C.skyB[0])*st,sg=C.skyB[1]+(C.skyT[1]-C.skyB[1])*st,sb=C.skyB[2]+(C.skyT[2]-C.skyB[2])*st;
+  return [(br*q.sh)*(1-fog)+sr*fog,(bg*q.sh)*(1-fog)+sg*fog,(bb*q.sh)*(1-fog)+sb*fog,1];
+}
+function clipNear(pts){ // pts: {rx,ry,rz,sh,h}；对近平面 rz=0.5 做 Sutherland-Hodgman 裁剪
+  const out=[],N=pts.length;
+  for(let k=0;k<N;k++){
+    const a=pts[k],b=pts[(k+1)%N],ina=a.rz>=.5,inb=b.rz>=.5;
+    if(ina)out.push(a);
+    if(ina!==inb){const t=(.5-a.rz)/(b.rz-a.rz);out.push({rx:a.rx+(b.rx-a.rx)*t,ry:a.ry+(b.ry-a.ry)*t,rz:.5,sh:a.sh+(b.sh-a.sh)*t,h:a.h+(b.h-a.h)*t});}
+  }
+  return out;
+}
+function drawTerrainCell(i,j){
+  const x0=i*TERR_CELL,z0=j*TERR_CELL,x1=x0+TERR_CELL,z1=z0+TERR_CELL;
+  const h00=gridH(i,j),h10=gridH(i+1,j),h11=gridH(i+1,j+1),h01=gridH(i,j+1);
+  const s00=gridShade(i,j),s10=gridShade(i+1,j),s11=gridShade(i+1,j+1),s01=gridShade(i,j+1);
+  const c00=camSpace(x0,h00,z0),c10=camSpace(x1,h10,z0),c11=camSpace(x1,h11,z1),c01=camSpace(x0,h01,z1);
+  if(c00[2]<.5&&c10[2]<.5&&c11[2]<.5&&c01[2]<.5)return;
+  let pts=[{rx:c00[0],ry:c00[1],rz:c00[2],sh:s00,h:h00},{rx:c10[0],ry:c10[1],rz:c10[2],sh:s10,h:h10},{rx:c11[0],ry:c11[1],rz:c11[2],sh:s11,h:h11},{rx:c01[0],ry:c01[1],rz:c01[2],sh:s01,h:h01}];
+  if(pts.some(q=>q.rz<.5))pts=clipNear(pts);
+  if(pts.length<3)return;
+  const v=pts.map(q=>{const px=W/2+(q.rx/q.rz)*F,py=H/2-(q.ry/q.rz)*F;return {sx:px/W*2-1,sy:1-py/H*2,c:terrainCornerColor(q)};});
+  for(let k=1;k<v.length-1;k++)triC3(v[0],v[k],v[k+1]);
+}
+function drawProp(p){if(p.type==='house')drawBox(p.x,p.z,p.w,p.h,C.house);else if(p.type==='tree')drawTree(p);else drawGrass(p);}
+function drawTerrainAndProps(){
+  const cell=TERR_CELL,n=Math.ceil(TERR_RAD/cell);
+  const ci=Math.round(player.x/cell),cj=Math.round(player.z/cell);
+  const items=[];
+  for(const p of props)items.push({d:(p.x-camB.x)*(p.x-camB.x)+(p.z-camB.z)*(p.z-camB.z),k:1,p});
+  for(let i=ci-n;i<=ci+n;i++)for(let j=cj-n;j<=cj+n;j++){
+    const dx=(i+.5)*cell-camB.x,dz=(j+.5)*cell-camB.z;
+    const rz0=dx*camB.sy+dz*camB.cy;
+    if(rz0<-cell||rz0>TERR_RAD+cell)continue;
+    const rx=dx*camB.cy-dz*camB.sy;
+    if(Math.abs(rx)>Math.abs(rz0)*.92+cell*2)continue; // 视野裁剪
+    items.push({d:dx*dx+dz*dz,k:0,i,j});
+  }
+  items.sort((a,b)=>b.d-a.d);
+  for(const it of items){if(it.k)drawProp(it.p);else drawTerrainCell(it.i,it.j);}
+}
+function drawScene(now,dets){
+  updateCamB();
+  // 天空渐变 + 高度场地形（含遮挡排序：地形格与树/草/房子一起按深度从远到近画）
+  V=[];vtx(-1,-1,C.skyB);vtx(1,-1,C.skyB);vtx(1,1,C.skyT);vtx(-1,-1,C.skyB);vtx(1,1,C.skyT);vtx(-1,1,C.skyT);
+  updateCamB();
+  drawTerrainAndProps();
+  for(const d of dets){const t=d.t,bc=t.kind==='bot'?C.bodyBot:C.body,ty=t.y||0,headTop=proj(t.x,ty+t.h*.95,t.z),headBot=proj(t.x,ty+t.h*.72,t.z),bodyTop=proj(t.x,ty+t.h*.72,t.z),bodyBot=proj(t.x,ty+t.h*.12,t.z),fp=proj(t.x,ty-.02,t.z);if(headTop.z<.5)continue;
+    const hw=Math.max(3,20/headTop.z*8),bw=Math.max(4,28/bodyTop.z*8);
+    rectFill(headTop.sx-hw,headTop.sy,headTop.sx+hw,headBot.sy,C.head);rectFill(bodyTop.sx-bw,bodyTop.sy,bodyTop.sx+bw,bodyBot.sy,bc);
+    rectFill(bodyBot.sx-bw*.7,fp.sy,bodyBot.sx-bw*.1,bodyBot.sy,bc);rectFill(bodyBot.sx+bw*.1,fp.sy,bodyBot.sx+bw*.7,bodyBot.sy,bc);
+    const ratio=Math.max(0,t.hp/t.maxHp);rectFill(d.box.left,d.box.top-8,d.box.right,d.box.top-4,[0,0,0,.5]);rectFill(d.box.left,d.box.top-8,d.box.left+(d.box.right-d.box.left)*ratio,d.box.top-4,ratio>.5?[.2,.85,.35,1]:[.95,.3,.3,1]);}
+  for(const d of dets){const lk=locked&&locked.t===d.t;rectOutline(d.box.left,d.box.top,d.box.right,d.box.bottom,lk?4:2,lk?C.lock:C.box);
+    if(showParts)for(const p of bodyParts(d.box))rectOutline(p.left,p.top,p.right,p.bottom,1,C.part);}
+  drawPlayer(now);
+  cross(W/2,H/2,16,3,locked?[1,.24,.24,1]:[.3,.55,1,1]);rectFill(W/2-3,H/2-3,W/2+3,H/2+3,locked?[1,.24,.24,1]:[.3,.55,1,1]);
+  if(aimTarget)dashLine(W/2,H/2,aimTarget.x,aimTarget.y,2,[.3,.5,.95,.7],20);
+  const t=performance.now();
+  if(t-muzzleFlash<70){const s=24*(1-(t-muzzleFlash)/70);for(let i=0;i<8;i++){const a=i/8*6.28;thickLine(W/2+Math.cos(a)*(10+s),H/2+Math.sin(a)*(10+s),W/2+Math.cos(a)*(18+s),H/2+Math.sin(a)*(18+s),5,[1,.85,.35,.9*(1-(t-muzzleFlash)/70)]);}}
+  tracers=tracers.filter(tr=>t-tr.t0<150);for(const tr of tracers)thickLine(tr.sx,tr.sy,tr.tx,tr.ty,3,[1,.82,.35,.9*(1-(t-tr.t0)/150)]);
+  bullets=bullets.filter(b=>t-b.t0<b.dur);for(const b of bullets){const p=(t-b.t0)/b.dur,x=b.sx+(b.tx-b.sx)*p,y=b.sy+(b.ty-b.sy)*p;rectFill(x-4,y-4,x+4,y+4,[1,.95,.6,.95]);}
+  impacts=impacts.filter(im=>t-im.t0<320);for(const im of impacts){const age=(t-im.t0)/320,r=8+age*30,al=1-age;for(let i=0;i<12;i++){const a1=i/12*6.28,a2=(i+1)/12*6.28;thickLine(im.x+Math.cos(a1)*r,im.y+Math.sin(a1)*r,im.x+Math.cos(a2)*r,im.y+Math.sin(a2)*r,3,[1,.4,.32,al]);}}
+}
+function drawPlayer(now){
+  const cx=W/2,footY=H-6,pose=player.pose,Hh=pose==='stand'?176:pose==='crouch'?112:56,topY=footY-Hh;
+  const walking=(Math.abs(move.x)+Math.abs(move.y))>.05,stride=walking?Math.sin(now/140)*8:0,bob=player.grounded?(walking?Math.sin(now/140)*2:Math.sin(now/500)):0;
+  const gear=[.30,.38,.30,1],gear2=[.22,.30,.44,1],vest=[.34,.36,.30,1],skin=[.80,.62,.48,1],gun=[.16,.17,.19,1];
+  const R=(x1,y1,x2,y2,c)=>rectFill(cx+x1,topY+y1+bob,cx+x2,topY+y2+bob,c);
+  if(pose==='prone'){R(-46,150,46,174,gear);R(-40,142,-18,160,skin);R(6,150,60,160,gun);R(-46,170,-8,180,gear2);return;}
+  const legLen=pose==='crouch'?34:78,hipY=footY-legLen-topY;
+  R(-22,hipY,-3,hipY+legLen+stride,gear2);R(3,hipY,22,hipY+legLen-stride,gear2);
+  R(-24,44,24,hipY+4,gear);R(-20,50,20,hipY-6,vest);R(-18,56,18,96,[.28,.33,.27,1]);
+  R(-28,52,-16,96,skin);R(16,52,30,88,skin);R(-10,74,44,82,gun);R(-8,34,8,48,skin);R(-15,6,15,38,skin);
+  poly([[cx-19,topY+16+bob],[cx-15,topY+bob],[cx+15,topY+bob],[cx+19,topY+16+bob],[cx+12,topY+10+bob],[cx-12,topY+10+bob]],gear2);R(-17,14,17,20,gear2);
+}
+
+// ═══════════ WebGL 悬浮窗面板（按钮命中 + HTML 文字层）═══════════
+let uiCollapsed=false,firePicking=false;
+const BTN={};
+function addBtn(id,x,y,w,h,label,color,fn){BTN[id]={x,y,w,h,label,fn};}
+function drawFloatUI(now,fps){
+  // 横向宽面板（右侧），3 列按钮，不挤、遮挡更少
+  const PX=756,PY=16,PW=508,PH=688;
+  labelEls.forEach(e=>e.remove());labelEls=[];
+  const L=(text,x,y,cls)=>{const e=document.createElement('div');e.className='lbl '+(cls||'');e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.textContent=text;overlay.appendChild(e);labelEls.push(e);};
+  if(uiCollapsed){
+    roundRect(W-110,PY,W-16,PY+40,10,[.72,.88,.98,.9]);L('▶ VD',W-64,PY+20,'small');
+    BTN['_fold']={x:W-110,y:PY,w:94,h:40,fn:()=>{uiCollapsed=false;}};
+    return;
+  }
+  roundRect(PX,PY,PX+PW,PY+PH,16,[1,1,1,.80]);
+  roundRect(PX+4,PY+4,PX+PW-4,PY+40,10,[.36,.61,.91,1]);
+  L('VisionDetector · LIVE',PX+14,PY+20,'white');L(fireKeyHit()?'注入✓':'注入✗',PX+PW-96,PY+20,'white small');
+  BTN['_fold']={x:PX+PW-42,y:PY+6,w:34,h:30,fn:()=>{uiCollapsed=true;}};L('—',PX+PW-25,PY+20,'white');
+  // 横向布局：左半采集画面，右半统计
+  roundRect(PX+8,PY+46,PX+250,PY+156,8,[.55,.72,.88,1]);
+  L('▣ 采集画面（实时屏幕）',PX+20,PY+55,'small');
+  const sy=PY+52;
+  L('FPS '+fps+' · 目标 '+detections().length,PX+262,sy+14,'small');
+  L('跟枪 '+injectCount+' · 开火 '+fireCount,PX+262,sy+33,'small');
+  L('推断击杀 '+kills,PX+262,sy+52,'small');
+  L('锁定 '+status,PX+262,sy+76,'red small');
+  // 3 列按钮网格
+  const cols=3,gap=5,bx=PX+8,by0=PY+164,bwv=(PW-16-gap*2)/3,bh=28;let row=0;
+  const put=(label,color,fn)=>{const x=bx+(row%cols)*(bwv+gap),y=by0+Math.floor(row/cols)*(bh+gap);
+    addBtn('b'+row,x,y,bwv,bh,label,color,fn);
+    roundRect(x,y,x+bwv,y+bh,6,color);L(label,x+bwv/2,y+bh/2,(color[3]>.6&&color[1]<.7)?'white small':'small');row++;};
+  put('AI瞄准:'+(globalLock?'开':'关'),globalLock?[.22,.55,.86,1]:[.85,.87,.9,1],()=>{globalLock=!globalLock;});
+  put('瞄'+aimPart,[.22,.55,.86,1],()=>{aimPart=aimPart==='头部'?'胸部':aimPart==='胸部'?'腹部':'头部';});
+  put('全局锁:'+(globalLock?'开':'关'),globalLock?[.2,.7,.45,1]:[.85,.87,.9,1],()=>{globalLock=true;fireLock=false;});
+  put('开火锁:'+(fireLock?'开':'关'),fireLock?[.9,.45,.2,1]:[.85,.87,.9,1],()=>{fireLock=true;globalLock=false;});
+  put('自动开火:'+(autoFire?'开':'关'),autoFire?[.2,.7,.45,1]:[.85,.87,.9,1],()=>{autoFire=!autoFire;});
+  put('部位框:'+(showParts?'开':'关'),[.9,.75,.2,1],()=>{showParts=!showParts;});
+  put('开火('+(fireKeyX*100|0)+'·'+(fireKeyY*100|0)+')',fireKeyHit()?[.85,.25,.22,1]:[.6,.6,.62,1],()=>fireOnce());
+  put('⊕ 开火键取点',[.3,.6,.85,1],()=>{firePicking=true;});
+  put('写标注→/sdcard',[.25,.6,.55,1],()=>{status='标注已写入 /sdcard（演示）';});
+  put('从/sdcard同步',[.25,.55,.7,1],()=>{status='已从 /sdcard 同步标注';});
+  put('端上训练',[.5,.35,.75,1],()=>{status='端上训练完成（演示）';});
+  put('导出数据集',[.3,.5,.7,1],()=>{status='数据集已导出（演示）';});
+  put('目标:'+(filterLabel||'任意'),[.85,.87,.9,1],()=>{filterLabel=filterLabel===''?'干员':filterLabel==='干员'?'bot':'';});
+  put('灵敏度'+sensitivity.toFixed(1)+'x',[.85,.87,.9,1],()=>{sensitivity=sensitivity<1?1.5:sensitivity<1.5?2:.7;});
+  put('跳/蹲/趴',[.85,.87,.9,1],()=>{player.pose=player.pose==='stand'?'crouch':player.pose==='crouch'?'prone':'stand';});
+  if(firePicking)L('拖动画面设开火键坐标',PX+16,PY+PH-14,'red small');
+  L('◉ 摇杆',80,H-40,'white small');
+  // 游戏开火键：画在面板之后保证可见，被右侧面板遮不住
+  {const gx=GAME_FIRE.x*W,gy=GAME_FIRE.y*H,gr=GAME_FIRE.r*W,ok=fireKeyHit(),cc=ndc(gx,gy);
+   for(let i=0;i<24;i++){const a1=i/24*6.28,a2=(i+1)/24*6.28;tri(cc,ndc(gx+Math.cos(a1)*gr,gy+Math.sin(a1)*gr),ndc(gx+Math.cos(a2)*gr,gy+Math.sin(a2)*gr),ok?[1,1,1,.42]:[1,.93,.85,.42]);}
+   for(let i=0;i<24;i++){const a1=i/24*6.28,a2=(i+1)/24*6.28;thickLine(gx+Math.cos(a1)*gr,gy+Math.sin(a1)*gr,gx+Math.cos(a2)*gr,gy+Math.sin(a2)*gr,5,ok?[.16,.62,.34,.95]:[.9,.42,.16,.95]);}
+   cross(fireKeyX*W,fireKeyY*H,10,3,[1,.25,.25,1]);
+   L('开火',gx,gy,'white small');}
+}
+let labelEls=[];
+
+// ═══════════ 输入 ═══════════
+const move={x:0,y:0};let joyId=null,lookId=null,lookX=0,lookY=0;
+function toV(cx,cy){const r=canvas.getBoundingClientRect();return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H};}
+canvas.addEventListener('pointerdown',e=>{
+  const v=toV(e.clientX,e.clientY);
+  for(const k in BTN){const b=BTN[k];if(v.x>=b.x&&v.x<=b.x+b.w&&v.y>=b.y&&v.y<=b.y+b.h){b.fn();return;}}
+  if(firePicking){const r=canvas.getBoundingClientRect();fireKeyX=clamp((e.clientX-r.left)/r.width,.02,.98);fireKeyY=clamp((e.clientY-r.top)/r.height,.02,.98);firePicking=false;status='开火键设为 '+(fireKeyX*100|0)+'%·'+(fireKeyY*100|0)+'%';return;}
+  if(Math.hypot(v.x-GAME_FIRE.x*W,v.y-GAME_FIRE.y*H)<=GAME_FIRE.r*W){fireOnce();return;}
+  if(v.x<180&&v.y>H-180){joyId=e.pointerId;joyMove(e);return;}
+  lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+});
+function joyMove(e){const r=canvas.getBoundingClientRect(),cx=r.left+80,cy=r.top+r.height-80;let dx=e.clientX-cx,dy=e.clientY-cy,max=55,L=Math.hypot(dx,dy);if(L>max){dx=dx/L*max;dy=dy/L*max;}move.x=dx/max;move.y=dy/max;}
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerId===joyId){joyMove(e);return;}
+  if(e.pointerId===lookId){const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;camState.yaw+=dx*.005;camState.pitch=clamp(camState.pitch-dy*.004,-.55,.45);manualLookUntil=performance.now()+500;}
+});
+['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,e=>{if(e.pointerId===joyId){joyId=null;move.x=0;move.y=0;}if(e.pointerId===lookId)lookId=null;}));
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)fireOnce();});
+
+// ═══════════ 主循环 ═══════════
+const stageEl=document.getElementById('stage');
+function resize(){
+  const s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  stageEl.style.transform='translate(-50%,-50%) scale('+s+')';
+  // 画布物理分辨率 = 1280 × 舞台实际缩放 × DPR，避免 CSS 放大后糊
+  const dpr=Math.min(devicePixelRatio||1,3);
+  const maxDim=Math.min(gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]||4096,4096);
+  let d=Math.max(1,s*dpr);
+  d=Math.min(d,maxDim/1280,maxDim/720);
+  canvas.width=Math.round(1280*d);canvas.height=Math.round(720*d);
+}
+addEventListener('resize',resize);resize();
+let frames=0,fpsT=performance.now(),fps=0;
+function loop(now){
+  const dt=Math.min(.05,(now-(loop.last||now))/1000);loop.last=now;
+  const spd=player.pose==='prone'?1.6:player.pose==='crouch'?3:5,fx=Math.sin(camState.yaw),fz=Math.cos(camState.yaw),rx=Math.cos(camState.yaw),rz=-Math.sin(camState.yaw);
+  player.x+=(-move.y*fx+move.x*rx)*spd*dt;player.z+=(-move.y*fz+move.x*rz)*spd*dt;
+  player.y=terrainH(player.x,player.z);
+  if(Math.hypot(player.x-(loop.px||0),player.z-(loop.pz||0))>1.5){buildProps();loop.px=player.x;loop.pz=player.z;}
+  if(!player.grounded){player.jumpV-=18*dt;player.jumpY+=player.jumpV*dt;if(player.jumpY<=0){player.jumpY=0;player.jumpV=0;player.grounded=true;player.pose='stand';}}
+  for(const t of targets){t.x+=Math.sin(now/1000*t.spd+t.phase)*.02;t.y=terrainH(t.x,t.z);}
+  updateCamB();
+  const dets=detections();updateAim(now,dets);
+  const onTarget=dets.some(d=>W/2>=d.box.left&&W/2<=d.box.right&&H/2>=d.box.top&&H/2<=d.box.bottom);
+  if(autoFire&&onTarget&&now-lastFire>=fireIntervalMs){fireOnce();lastFire=now;}
+  drawScene(now,dets);
+  drawFloatUI(now,fps);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.55,.72,.9,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,4,gl.FLOAT,false,24,8);
+  gl.drawArrays(gl.TRIANGLES,0,V.length/6);
+  frames++;if(now-fpsT>=500){fps=Math.round(frames*1000/(now-fpsT));frames=0;fpsT=now;}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

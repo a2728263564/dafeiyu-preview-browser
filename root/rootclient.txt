@@ -1,0 +1,437 @@
+
+--- <init> (Landroid/content/Context;)V instr 13
+  #00 const-string         v0, 'context'
+  #01 invoke-static        v2, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+  #02 invoke-direct        v1, Ljava/lang/Object;-><init>()V
+  #03 iput-object          v2, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->context Landroid/content/Context;
+  #04 new-instance         v2, Landroid/os/Handler;
+  #05 invoke-static        Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+  #06 move-result-object   v0
+  #07 invoke-direct        v2, v0, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+  #08 iput-object          v2, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->mainHandler Landroid/os/Handler;
+  #09 new-instance         v2, Ljava/lang/Object;
+  #10 invoke-direct        v2, Ljava/lang/Object;-><init>()V
+  #11 iput-object          v2, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->cmdLock Ljava/lang/Object;
+  #12 return-void          
+
+--- connect$lambda$1 (Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient; Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;)V instr 20
+  #00 const-string         v0, 'Daemon exited with code '
+  #01 iget-object          v1, v4, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #02 invoke-static        v1, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #03 invoke-virtual       v1, Ljava/lang/Process;->waitFor()I
+  #04 move-result          v1
+  #05 const-string         v2, 'RootInjector'
+  #06 new-instance         v3, Ljava/lang/StringBuilder;
+  #07 invoke-direct        v3, v0, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #08 invoke-virtual       v3, v1, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #09 move-result-object   v0
+  #10 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #11 move-result-object   v0
+  #12 invoke-static        v2, v0, Landroid/util/Log;->w(Ljava/lang/String; Ljava/lang/String;)I
+  #13 const/4              v0, 0
+  #14 iput-boolean         v0, v4, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #15 iget-object          v4, v4, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->mainHandler Landroid/os/Handler;
+  #16 new-instance         v0, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda0;
+  #17 invoke-direct        v0, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda0;-><init>(Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;)V
+  #18 invoke-virtual       v4, v0, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+  #19 return-void          
+
+--- destroyProcess ()V instr 14
+  #00 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #01 if-eqz               v0, +5
+  #02 invoke-virtual       v0, Ljava/io/OutputStream;->close()V
+  #03 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonReader Ljava/io/BufferedReader;
+  #04 if-eqz               v0, +5
+  #05 invoke-virtual       v0, Ljava/io/BufferedReader;->close()V
+  #06 iget-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #07 if-eqz               v0, +5
+  #08 invoke-virtual       v0, Ljava/lang/Process;->destroy()V
+  #09 const/4              v0, 0
+  #10 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #11 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #12 iput-object          v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonReader Ljava/io/BufferedReader;
+  #13 return-void          
+
+--- execCmd (Ljava/lang/String;)Ljava/lang/String; instr 52
+  #00 const-string         v0, 'execCmd error: '
+  #01 iget-object          v1, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->cmdLock Ljava/lang/Object;
+  #02 monitor-enter        v1
+  #03 iget-boolean         v2, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #04 const/4              v3, 0
+  #05 if-nez               v2, +4
+  #06 monitor-exit         v1
+  #07 return-object        v3
+  #08 iget-object          v2, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #09 invoke-static        v2, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #10 new-instance         v4, Ljava/lang/StringBuilder;
+  #11 invoke-direct        v4, Ljava/lang/StringBuilder;-><init>()V
+  #12 invoke-virtual       v4, v6, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #13 move-result-object   v6
+  #14 const-string         v4, '\n'
+  #15 invoke-virtual       v6, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #16 move-result-object   v6
+  #17 invoke-virtual       v6, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #18 move-result-object   v6
+  #19 sget-object          v4, Lkotlin/text/Charsets;->UTF_8 Ljava/nio/charset/Charset;
+  #20 invoke-virtual       v6, v4, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+  #21 move-result-object   v6
+  #22 const-string         v4, 'getBytes(...)'
+  #23 invoke-static        v6, v4, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object; Ljava/lang/String;)V
+  #24 invoke-virtual       v2, v6, Ljava/io/OutputStream;->write([B)V
+  #25 iget-object          v6, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #26 invoke-static        v6, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #27 invoke-virtual       v6, Ljava/io/OutputStream;->flush()V
+  #28 iget-object          v6, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonReader Ljava/io/BufferedReader;
+  #29 if-eqz               v6, +6
+  #30 invoke-virtual       v6, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+  #31 move-result-object   v3
+  #32 monitor-exit         v1
+  #33 return-object        v3
+  #34 move-exception       v6
+  #35 const-string         v2, 'RootInjector'
+  #36 invoke-virtual       v6, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+  #37 move-result-object   v6
+  #38 new-instance         v4, Ljava/lang/StringBuilder;
+  #39 invoke-direct        v4, v0, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #40 invoke-virtual       v4, v6, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #41 move-result-object   v6
+  #42 invoke-virtual       v6, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #43 move-result-object   v6
+  #44 invoke-static        v2, v6, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+  #45 const/4              v6, 0
+  #46 iput-boolean         v6, v5, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #47 monitor-exit         v1
+  #48 return-object        v3
+  #49 move-exception       v5
+  #50 monitor-exit         v1
+  #51 throw                v5
+
+--- execOk (Ljava/lang/String;)Z instr 13
+  #00 invoke-direct        v3, v4, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execCmd(Ljava/lang/String;)Ljava/lang/String;
+  #01 move-result-object   v3
+  #02 const/4              v4, 0
+  #03 if-eqz               v3, +e
+  #04 const/4              v0, 2
+  #05 const/4              v1, 0
+  #06 const-string         v2, 'OK'
+  #07 invoke-static        v3, v2, v4, v0, v1, Lkotlin/text/StringsKt;->startsWith$default(Ljava/lang/String; Ljava/lang/String; Z I Ljava/lang/Object;)Z
+  #08 move-result          v3
+  #09 const/4              v0, 1
+  #10 if-ne                v3, v0, +3
+  #11 return               v0
+  #12 return               v4
+
+--- readLineWithTimeout (J)Ljava/lang/String; instr 12
+  #00 new-instance         v0, Ljava/util/concurrent/CompletableFuture;
+  #01 invoke-direct        v0, Ljava/util/concurrent/CompletableFuture;-><init>()V
+  #02 new-instance         v1, Ljava/lang/Thread;
+  #03 new-instance         v2, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda1;
+  #04 invoke-direct        v2, v0, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda1;-><init>(Ljava/util/concurrent/CompletableFuture; Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;)V
+  #05 invoke-direct        v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+  #06 invoke-virtual       v1, Ljava/lang/Thread;->start()V
+  #07 sget-object          v3, Ljava/util/concurrent/TimeUnit;->MILLISECONDS Ljava/util/concurrent/TimeUnit;
+  #08 invoke-virtual       v0, v4, v5, v3, Ljava/util/concurrent/CompletableFuture;->get(J Ljava/util/concurrent/TimeUnit;)Ljava/lang/Object;
+  #09 move-result-object   v3
+  #10 check-cast           v3, Ljava/lang/String;
+  #11 return-object        v3
+
+--- connect (Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;)V instr 136
+  #00 const-string         v0, 'exec '
+  #01 const-string         v1, 'Daemon path: '
+  #02 const-string         v2, 'callback'
+  #03 invoke-static        v10, v2, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+  #04 const-string         v2, 'Attempting root connection...'
+  #05 const-string         v3, 'RootInjector'
+  #06 invoke-static        v3, v2, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+  #07 iget-object          v2, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->context Landroid/content/Context;
+  #08 invoke-virtual       v2, Landroid/content/Context;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
+  #09 move-result-object   v2
+  #10 iget-object          v2, v2, Landroid/content/pm/ApplicationInfo;->nativeLibraryDir Ljava/lang/String;
+  #11 new-instance         v4, Ljava/lang/StringBuilder;
+  #12 invoke-direct        v4, Ljava/lang/StringBuilder;-><init>()V
+  #13 invoke-virtual       v4, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #14 move-result-object   v2
+  #15 const-string         v4, '/libroot_daemon.so'
+  #16 invoke-virtual       v2, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #17 move-result-object   v2
+  #18 invoke-virtual       v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #19 move-result-object   v2
+  #20 new-instance         v4, Ljava/lang/StringBuilder;
+  #21 invoke-direct        v4, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #22 invoke-virtual       v4, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #23 move-result-object   v1
+  #24 invoke-virtual       v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #25 move-result-object   v1
+  #26 invoke-static        v3, v1, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+  #27 new-instance         v1, Ljava/lang/ProcessBuilder;
+  #28 const/4              v4, 1
+  #29 new-array            v5, v4, [Ljava/lang/String;
+  #30 const-string         v6, 'su'
+  #31 const/4              v7, 0
+  #32 aput-object          v6, v5, v7
+  #33 invoke-direct        v1, v5, Ljava/lang/ProcessBuilder;-><init>([Ljava/lang/String;)V
+  #34 invoke-virtual       v1, v7, Ljava/lang/ProcessBuilder;->redirectErrorStream(Z)Ljava/lang/ProcessBuilder;
+  #35 invoke-virtual       v1, Ljava/lang/ProcessBuilder;->start()Ljava/lang/Process;
+  #36 move-result-object   v1
+  #37 iput-object          v1, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #38 invoke-static        v1, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #39 invoke-virtual       v1, Ljava/lang/Process;->getOutputStream()Ljava/io/OutputStream;
+  #40 move-result-object   v1
+  #41 iput-object          v1, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #42 new-instance         v1, Ljava/io/BufferedReader;
+  #43 new-instance         v5, Ljava/io/InputStreamReader;
+  #44 iget-object          v6, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #45 invoke-static        v6, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #46 invoke-virtual       v6, Ljava/lang/Process;->getInputStream()Ljava/io/InputStream;
+  #47 move-result-object   v6
+  #48 invoke-direct        v5, v6, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;)V
+  #49 check-cast           v5, Ljava/io/Reader;
+  #50 invoke-direct        v1, v5, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+  #51 iput-object          v1, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonReader Ljava/io/BufferedReader;
+  #52 iget-object          v1, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #53 invoke-static        v1, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #54 new-instance         v5, Ljava/lang/StringBuilder;
+  #55 invoke-direct        v5, v0, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #56 invoke-virtual       v5, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #57 move-result-object   v0
+  #58 const-string         v2, '\n'
+  #59 invoke-virtual       v0, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #60 move-result-object   v0
+  #61 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #62 move-result-object   v0
+  #63 sget-object          v2, Lkotlin/text/Charsets;->UTF_8 Ljava/nio/charset/Charset;
+  #64 invoke-virtual       v0, v2, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+  #65 move-result-object   v0
+  #66 const-string         v2, 'getBytes(...)'
+  #67 invoke-static        v0, v2, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object; Ljava/lang/String;)V
+  #68 invoke-virtual       v1, v0, Ljava/io/OutputStream;->write([B)V
+  #69 iget-object          v0, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->daemonStdin Ljava/io/OutputStream;
+  #70 invoke-static        v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+  #71 invoke-virtual       v0, Ljava/io/OutputStream;->flush()V
+  #72 invoke-static        Ljava/lang/System;->currentTimeMillis()J
+  #73 move-result-wide     v0
+  #74 invoke-static        Ljava/lang/System;->currentTimeMillis()J
+  #75 move-result-wide     v5
+  #76 sub-long/2addr       v5, v0
+  #77 const-wide/16        v7, 10000 # [10000.0]
+  #78 cmp-long             v2, v5, v7
+  #79 if-gez               v2, +42
+  #80 const-wide/16        v5, 2000 # [2000.0]
+  #81 invoke-direct        v9, v5, v6, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->readLineWithTimeout(J)Ljava/lang/String;
+  #82 move-result-object   v2
+  #83 if-eqz               v2, -11
+  #84 new-instance         v5, Ljava/lang/StringBuilder;
+  #85 invoke-direct        v5, Ljava/lang/StringBuilder;-><init>()V
+  #86 const-string         v6, 'Daemon response: '
+  #87 invoke-virtual       v5, v6, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #88 move-result-object   v5
+  #89 invoke-virtual       v5, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #90 move-result-object   v5
+  #91 invoke-virtual       v5, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #92 move-result-object   v5
+  #93 invoke-static        v3, v5, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+  #94 const-string         v5, 'READY'
+  #95 invoke-static        v2, v5, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object; Ljava/lang/Object;)Z
+  #96 move-result          v2
+  #97 if-eqz               v2, -2f
+  #98 iput-boolean         v4, v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #99 const-string         v0, 'Root daemon connected'
+  #100 invoke-static        v3, v0, Landroid/util/Log;->d(Ljava/lang/String; Ljava/lang/String;)I
+  #101 new-instance         v0, Ljava/lang/Thread;
+  #102 new-instance         v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda2;
+  #103 invoke-direct        v1, v9, v10, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient$$ExternalSyntheticLambda2;-><init>(Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient; Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;)V
+  #104 const-string         v2, 'root-daemon-monitor'
+  #105 invoke-direct        v0, v1, v2, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable; Ljava/lang/String;)V
+  #106 invoke-virtual       v0, Ljava/lang/Thread;->start()V
+  #107 invoke-interface     v10, Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;->onConnected()V
+  #108 return-void          
+  #109 const-string         v0, 'Root daemon READY timeout'
+  #110 invoke-interface     v10, v0, Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;->onError(Ljava/lang/String;)V
+  #111 invoke-direct        v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->destroyProcess()V
+  #112 return-void          
+  #113 move-exception       v0
+  #114 invoke-virtual       v0, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+  #115 move-result-object   v1
+  #116 new-instance         v2, Ljava/lang/StringBuilder;
+  #117 const-string         v4, 'Root connect error: '
+  #118 invoke-direct        v2, v4, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #119 invoke-virtual       v2, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #120 move-result-object   v1
+  #121 invoke-virtual       v1, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #122 move-result-object   v1
+  #123 invoke-static        v3, v1, Landroid/util/Log;->e(Ljava/lang/String; Ljava/lang/String;)I
+  #124 invoke-virtual       v0, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+  #125 move-result-object   v0
+  #126 new-instance         v1, Ljava/lang/StringBuilder;
+  #127 const-string         v2, 'su not available: '
+  #128 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #129 invoke-virtual       v1, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #130 move-result-object   v0
+  #131 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #132 move-result-object   v0
+  #133 invoke-interface     v10, v0, Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;->onError(Ljava/lang/String;)V
+  #134 invoke-direct        v9, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->destroyProcess()V
+  #135 return-void          
+
+--- disconnect ()V instr 6
+  #00 const-string         v0, 'DESTROY'
+  #01 invoke-direct        v1, v0, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #02 const/4              v0, 0
+  #03 iput-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #04 invoke-direct        v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->destroyProcess()V
+  #05 return-void          
+
+--- execRaw (Ljava/lang/String;)Ljava/lang/String; instr 5
+  #00 const-string         v0, 'cmd'
+  #01 invoke-static        v2, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+  #02 invoke-direct        v1, v2, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execCmd(Ljava/lang/String;)Ljava/lang/String;
+  #03 move-result-object   v1
+  #04 return-object        v1
+
+--- findTouchDevice ()Ljava/lang/String; instr 2
+  #00 const-string         v0, '/dev/input/event0'
+  #01 return-object        v0
+
+--- initRemote ()Z instr 4
+  #00 const-string         v0, 'OPEN_UINPUT'
+  #01 invoke-direct        v1, v0, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #02 move-result          v1
+  #03 return               v1
+
+--- isConnected ()Z instr 8
+  #00 iget-boolean         v0, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->connected Z
+  #01 if-eqz               v0, +8
+  #02 iget-object          v1, v1, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->process Ljava/lang/Process;
+  #03 if-eqz               v1, +4
+  #04 const/4              v1, 1
+  #05 return               v1
+  #06 const/4              v1, 0
+  #07 return               v1
+
+--- lift ()V instr 3
+  #00 const-string         v0, 'UP'
+  #01 invoke-direct        v1, v0, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #02 return-void          
+
+--- moveTo (I I)V instr 14
+  #00 new-instance         v0, Ljava/lang/StringBuilder;
+  #01 const-string         v1, 'MOVE '
+  #02 invoke-direct        v0, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #03 invoke-virtual       v0, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #04 move-result-object   v3
+  #05 const-string         v0, ' '
+  #06 invoke-virtual       v3, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #07 move-result-object   v3
+  #08 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #09 move-result-object   v3
+  #10 invoke-virtual       v3, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #11 move-result-object   v3
+  #12 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #13 return-void          
+
+--- queryDeviceAbs (Ljava/lang/String; I)[I instr 8
+  #00 const-string         v0, 'devicePath'
+  #01 invoke-static        v2, v0, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+  #02 const/4              v2, 0
+  #03 invoke-direct        v1, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->g_dev_abs_max_for_axis(I)I
+  #04 move-result          v1
+  #05 filled-new-array     v2, v1, [I
+  #06 move-result-object   v1
+  #07 return-object        v1
+
+--- setResolution (I I I I)V instr 26
+  #00 new-instance         v0, Ljava/lang/StringBuilder;
+  #01 const-string         v1, 'SET_RESOLUTION '
+  #02 invoke-direct        v0, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #03 invoke-virtual       v0, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #04 move-result-object   v3
+  #05 const-string         v0, ' '
+  #06 invoke-virtual       v3, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #07 move-result-object   v3
+  #08 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #09 move-result-object   v3
+  #10 invoke-virtual       v3, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #11 move-result-object   v3
+  #12 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #13 new-instance         v3, Ljava/lang/StringBuilder;
+  #14 const-string         v4, 'SET_DEVICE_RESOLUTION '
+  #15 invoke-direct        v3, v4, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #16 invoke-virtual       v3, v5, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #17 move-result-object   v3
+  #18 invoke-virtual       v3, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #19 move-result-object   v3
+  #20 invoke-virtual       v3, v6, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #21 move-result-object   v3
+  #22 invoke-virtual       v3, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #23 move-result-object   v3
+  #24 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #25 return-void          
+
+--- swipe (I I I I I)V instr 47
+  #00 new-instance         v0, Ljava/lang/StringBuilder;
+  #01 const-string         v1, 'DOWN '
+  #02 invoke-direct        v0, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #03 invoke-virtual       v0, v7, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #04 move-result-object   v0
+  #05 const-string         v1, ' '
+  #06 invoke-virtual       v0, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #07 move-result-object   v0
+  #08 invoke-virtual       v0, v8, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #09 move-result-object   v0
+  #10 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #11 move-result-object   v0
+  #12 invoke-direct        v6, v0, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #13 if-lez               v11, +3e
+  #14 div-int/lit8         v11, v11, 8
+  #15 const/4              v0, 1
+  #16 invoke-static        v0, v11, Ljava/lang/Math;->max(I I)I
+  #17 move-result          v11
+  #18 if-gt                v0, v11, +30
+  #19 sub-int              v2, v9, v7
+  #20 mul-int/2addr        v2, v0
+  #21 div-int/2addr        v2, v11
+  #22 add-int/2addr        v2, v7
+  #23 sub-int              v3, v10, v8
+  #24 mul-int/2addr        v3, v0
+  #25 div-int/2addr        v3, v11
+  #26 add-int/2addr        v3, v8
+  #27 new-instance         v4, Ljava/lang/StringBuilder;
+  #28 const-string         v5, 'MOVE '
+  #29 invoke-direct        v4, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #30 invoke-virtual       v4, v2, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #31 move-result-object   v2
+  #32 invoke-virtual       v2, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #33 move-result-object   v2
+  #34 invoke-virtual       v2, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #35 move-result-object   v2
+  #36 invoke-virtual       v2, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #37 move-result-object   v2
+  #38 invoke-direct        v6, v2, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #39 const-wide/16        v2, 8 # [8.0]
+  #40 invoke-static        v2, v3, Ljava/lang/Thread;->sleep(J)V
+  #41 if-eq                v0, v11, +5
+  #42 add-int/lit8         v0, v0, 1
+  #43 goto                 -2d
+  #44 const-string         v7, 'UP'
+  #45 invoke-direct        v6, v7, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #46 return-void          
+
+--- tap (I I)V instr 18
+  #00 new-instance         v0, Ljava/lang/StringBuilder;
+  #01 const-string         v1, 'DOWN '
+  #02 invoke-direct        v0, v1, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #03 invoke-virtual       v0, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #04 move-result-object   v3
+  #05 const-string         v0, ' '
+  #06 invoke-virtual       v3, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #07 move-result-object   v3
+  #08 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #09 move-result-object   v3
+  #10 invoke-virtual       v3, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #11 move-result-object   v3
+  #12 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #13 const-wide/16        v3, 8 # [8.0]
+  #14 invoke-static        v3, v4, Ljava/lang/Thread;->sleep(J)V
+  #15 const-string         v3, 'UP'
+  #16 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/injector/RootInjectorClient;->execOk(Ljava/lang/String;)Z
+  #17 return-void          

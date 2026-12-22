@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:900px; height:1560px;
+    background:linear-gradient(160deg,#e8e2ea 0%,#dcd5df 100%);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;
+    display:flex; align-items:flex-start; justify-content:center; padding:30px;
+  }
+  /* 根布局：Color.rgb(250,248,250) padding 20/24 */
+  .root { width:840px; background:#faf8fa; border-radius:26px; padding:24px 20px; }
+  /* 标题 */
+  .title { font-size:30px; color:#5f486c; font-weight:700; }
+  .subtitle { font-size:14px; color:#aa98af; margin-top:2px; }
+  /* 状态徽章：底 #eef8f1 描边 #b2dac3 字 #5fa07d */
+  .status {
+    display:inline-block; margin-top:10px; padding:10px 20px;
+    background:#eef8f1; border:1px solid #b2dac3; border-radius:18px;
+    color:#5fa07d; font-size:14px;
+  }
+  /* 画面框：底 #fcf9fb 描边 #e6dae8 圆角24 高260dp */
+  .image-frame {
+    margin-top:18px; height:260px; background:#fcf9fb;
+    border:2px solid #e6dae8; border-radius:24px; padding:8px;
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .image-frame .placeholder { color:#c9becb; font-size:15px; }
+  .image-frame .corner-hint { position:absolute; bottom:14px; right:18px; color:#d0c5d2; font-size:12px; }
+  /* 阈值卡片：底 #fdfafd 描边 #e8dee9 圆角18 */
+  .card { margin-top:16px; background:#fdfafd; border:1px solid #e8dee9; border-radius:18px; padding:12px 16px; }
+  .threshold-label { font-size:15px; color:#73627d; }
+  .slider { margin-top:12px; height:6px; background:#e8dee9; border-radius:3px; position:relative; }
+  .slider .fill { height:6px; width:35%; background:#a88bb5; border-radius:3px; }
+  .slider .knob { position:absolute; left:35%; top:-7px; width:18px; height:18px; background:#8a6b98; border-radius:50%; transform:translateX(-50%); }
+  /* 按钮卡片 */
+  .buttons { margin-top:16px; background:#fdfafd; border:1px solid #e8dee9; border-radius:18px; padding:12px; }
+  .btn {
+    width:100%; height:48px; border-radius:12px; margin-bottom:10px;
+    background:#fffdff; border:1px solid #d6c6dc; color:#645570;
+    font-size:13px; display:flex; align-items:center; justify-content:center;
+  }
+  .btnrow { display:flex; gap:10px; margin-bottom:10px; }
+  .btnrow .btn { flex:1; margin-bottom:0; }
+  .foot { text-align:center; color:#b0a4b4; font-size:12px; margin-top:18px; padding-bottom:10px; }
+</style>
+</head>
+<body>
+<div class="root">
+  <div class="title">VisionDetector</div>
+  <div class="subtitle">智能识别 · 实时检测</div>
+  <div class="status">●  模型已就绪</div>
+
+  <div class="image-frame">
+    <span class="placeholder">◉  画面预览区（260dp）</span>
+    <span class="corner-hint">检测框叠加显示</span>
+  </div>
+
+  <div class="card">
+    <div class="threshold-label">检测阈值：35%</div>
+    <div class="slider"><div class="fill"></div><div class="knob"></div></div>
+  </div>
+
+  <div class="buttons">
+    <div class="btn">① 检测/申请 Shizuku 权限</div>
+    <div class="btn" style="background:#eef8f1;border-color:#b2dac3;color:#4a8a68">② Shizuku 方案启动（免root）</div>
+    <div class="btn" style="background:#f3edfb;border-color:#c9b0e8;color:#6c44dc">② ROOT 方案启动（需root，最快）</div>
+    <div class="btn" style="background:#fceef0;border-color:#e8b8c0;color:#a83648">停止检测</div>
+    <div class="btn">③ 打开/隐藏悬浮窗</div>
+    <div class="btnrow">
+      <div class="btn">打开三角洲行动</div>
+      <div class="btn">自定义游戏包名</div>
+    </div>
+    <div class="btnrow">
+      <div class="btn">导入瞄准模型</div>
+      <div class="btn">扫描模型文件</div>
+    </div>
+  </div>
+
+  <div class="foot">VisionDetector 主页样式预览 · 按 MainActivity.kt 真实配色渲染（非真机截图）</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,851 @@
+
+==== Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;
+--- update (Ljava/util/List; J)Ljava/util/List;
+  #00 move-object/from16   v0, v36
+  #01 move-object/from16   v1, v37
+  #02 move-wide/from16     v6, v38
+  #03 const-string         v2, 'detections'
+  #04 invoke-static        v1, v2, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object; Ljava/lang/String;)V
+  #05 iget                 v2, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->maxMissed I
+  #06 const/16             v3, 30
+  #07 const/4              v4, 0
+  #08 invoke-static        v2, v4, v3, Lkotlin/ranges/RangesKt;->coerceIn(I I I)I
+  #09 move-result          v2
+  #10 iget                 v3, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->processNoise F
+  #11 const/4              v5, 0
+  #12 const/high16         v8, 17402 # [500.0]
+  #13 invoke-static        v3, v5, v8, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #14 move-result          v3
+  #15 iget                 v9, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->measureNoise F
+  #16 const/high16         v10, 16256 # [1.0]
+  #17 invoke-static        v9, v10, v8, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #18 move-result          v8
+  #19 iget                 v9, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->boxSmooth F
+  #20 invoke-static        v9, v5, v10, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #21 move-result          v9
+  #22 iget                 v11, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->matchIouThreshold F
+  #23 invoke-static        v11, v5, v10, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #24 move-result          v11
+  #25 iget-object          v12, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #26 invoke-interface     v12, Ljava/util/List;->iterator()Ljava/util/Iterator;
+  #27 move-result-object   v12
+  #28 invoke-interface     v12, Ljava/util/Iterator;->hasNext()Z
+  #29 move-result          v13
+  #30 const                v14, 1045220557 # [0.20000000298023224]
+  #31 const/high16         v15, 17530 # [1000.0]
+  #32 const/16             v16, 3
+  #33 const/16             v17, 2
+  #34 const/high16         v18, 16128 # [0.5]
+  #35 const/16             v19, 1
+  #36 if-eqz               v13, +b6
+  #37 invoke-interface     v12, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #38 move-result-object   v13
+  #39 check-cast           v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #40 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getLastUpdateMs()J
+  #41 move-result-wide     v20
+  #42 move/from16          v22, v10
+  #43 move/from16          v23, v11
+  #44 sub-long             v10, v6, v20
+  #45 long-to-float        v10, v10
+  #46 div-float/2addr      v10, v15
+  #47 invoke-static        v10, v5, v14, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #48 move-result          v10
+  #49 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #50 move-result-object   v11
+  #51 aget                 v14, v11, v4
+  #52 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #53 move-result-object   v15
+  #54 aget                 v15, v15, v17
+  #55 mul-float/2addr      v15, v10
+  #56 add-float/2addr      v14, v15
+  #57 aput                 v14, v11, v4
+  #58 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #59 move-result-object   v11
+  #60 aget                 v14, v11, v19
+  #61 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #62 move-result-object   v15
+  #63 aget                 v15, v15, v16
+  #64 mul-float/2addr      v15, v10
+  #65 add-float/2addr      v14, v15
+  #66 aput                 v14, v11, v19
+  #67 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #68 move-result-object   v11
+  #69 aget                 v14, v11, v4
+  #70 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #71 move-result-object   v15
+  #72 aget                 v15, v15, v17
+  #73 mul-float/2addr      v15, v10
+  #74 mul-float/2addr      v15, v10
+  #75 add-float/2addr      v15, v3
+  #76 add-float/2addr      v14, v15
+  #77 aput                 v14, v11, v4
+  #78 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #79 move-result-object   v11
+  #80 aget                 v14, v11, v19
+  #81 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #82 move-result-object   v15
+  #83 aget                 v15, v15, v16
+  #84 mul-float/2addr      v15, v10
+  #85 mul-float/2addr      v15, v10
+  #86 add-float/2addr      v15, v3
+  #87 add-float/2addr      v14, v15
+  #88 aput                 v14, v11, v19
+  #89 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #90 move-result-object   v10
+  #91 aget                 v11, v10, v17
+  #92 add-float/2addr      v11, v3
+  #93 aput                 v11, v10, v17
+  #94 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #95 move-result-object   v10
+  #96 aget                 v11, v10, v16
+  #97 add-float/2addr      v11, v3
+  #98 aput                 v11, v10, v16
+  #99 new-instance         v10, Landroid/graphics/RectF;
+  #100 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #101 move-result-object   v11
+  #102 aget                 v11, v11, v4
+  #103 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getWidth()F
+  #104 move-result          v14
+  #105 mul-float            v14, v14, v18
+  #106 sub-float/2addr      v11, v14
+  #107 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #108 move-result-object   v14
+  #109 aget                 v14, v14, v19
+  #110 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getHeight()F
+  #111 move-result          v15
+  #112 mul-float            v15, v15, v18
+  #113 sub-float/2addr      v14, v15
+  #114 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #115 move-result-object   v15
+  #116 aget                 v15, v15, v4
+  #117 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getWidth()F
+  #118 move-result          v16
+  #119 mul-float            v16, v16, v18
+  #120 add-float            v15, v15, v16
+  #121 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #122 move-result-object   v16
+  #123 aget                 v16, v16, v19
+  #124 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getHeight()F
+  #125 move-result          v17
+  #126 mul-float            v17, v17, v18
+  #127 move/from16          v20, v4
+  #128 add-float            v4, v16, v17
+  #129 invoke-direct        v10, v11, v14, v15, v4, Landroid/graphics/RectF;-><init>(F F F F)V
+  #130 invoke-virtual       v13, v10, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setBox(Landroid/graphics/RectF;)V
+  #131 move/from16          v4, v20
+  #132 move/from16          v10, v22
+  #133 move/from16          v11, v23
+  #134 goto/16              -c5
+  #135 move/from16          v20, v4
+  #136 move/from16          v22, v10
+  #137 move/from16          v23, v11
+  #138 iget-object          v3, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #139 invoke-interface     v3, Ljava/util/List;->size()I
+  #140 move-result          v3
+  #141 new-array            v3, v3, [Z
+  #142 invoke-interface     v1, Ljava/util/List;->size()I
+  #143 move-result          v4
+  #144 new-array            v10, v4, [I
+  #145 move/from16          v11, v20
+  #146 const/4              v12, -1
+  #147 if-ge                v11, v4, +7
+  #148 aput                 v12, v10, v11
+  #149 add-int/lit8         v11, v11, 1
+  #150 goto                 -7
+  #151 check-cast           v1, Ljava/lang/Iterable;
+  #152 invoke-interface     v1, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #153 move-result-object   v4
+  #154 move/from16          v11, v20
+  #155 invoke-interface     v4, Ljava/util/Iterator;->hasNext()Z
+  #156 move-result          v13
+  #157 if-eqz               v13, +e3
+  #158 invoke-interface     v4, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #159 move-result-object   v13
+  #160 add-int/lit8         v21, v11, 1
+  #161 if-gez               v11, +5
+  #162 invoke-static        Lkotlin/collections/CollectionsKt;->throwIndexOverflow()V
+  #163 check-cast           v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;
+  #164 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #165 move-result-object   v12
+  #166 invoke-direct        v0, v12, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerX(Landroid/graphics/RectF;)F
+  #167 move-result          v12
+  #168 move/from16          v25, v15
+  #169 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #170 move-result-object   v15
+  #171 invoke-direct        v0, v15, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerY(Landroid/graphics/RectF;)F
+  #172 move-result          v15
+  #173 iget-object          v14, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #174 check-cast           v14, Ljava/lang/Iterable;
+  #175 invoke-interface     v14, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #176 move-result-object   v14
+  #177 move/from16          v29, v5
+  #178 move/from16          v27, v20
+  #179 const/16             v28, -1
+  #180 invoke-interface     v14, Ljava/util/Iterator;->hasNext()Z
+  #181 move-result          v30
+  #182 if-eqz               v30, +96
+  #183 invoke-interface     v14, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #184 move-result-object   v30
+  #185 add-int/lit8         v31, v27, 1
+  #186 if-gez               v27, +5
+  #187 invoke-static        Lkotlin/collections/CollectionsKt;->throwIndexOverflow()V
+  #188 check-cast           v30, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #189 aget-boolean         v32, v3, v27
+  #190 if-nez               v32, +77
+  #191 invoke-virtual/range v30, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getLabel()I
+  #192 move-result          v5
+  #193 move-object/from16   v37, v1
+  #194 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassId()I
+  #195 move-result          v1
+  #196 if-ne                v5, v1, +67
+  #197 invoke-virtual/range v30, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getBox()Landroid/graphics/RectF;
+  #198 move-result-object   v1
+  #199 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #200 move-result-object   v5
+  #201 invoke-direct        v0, v1, v5, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->iou(Landroid/graphics/RectF; Landroid/graphics/RectF;)F
+  #202 move-result          v1
+  #203 cmpg-float           v5, v1, v23
+  #204 if-ltz               v5, +57
+  #205 invoke-virtual/range v30, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #206 move-result-object   v5
+  #207 aget                 v5, v5, v20
+  #208 sub-float            v5, v12, v5
+  #209 invoke-virtual/range v30, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #210 move-result-object   v30
+  #211 aget                 v30, v30, v19
+  #212 sub-float            v30, v15, v30
+  #213 mul-float/2addr      v5, v5
+  #214 mul-float            v30, v30, v30
+  #215 add-float            v5, v5, v30
+  #216 move/from16          v33, v1
+  #217 move/from16          v30, v2
+  #218 float-to-double      v1, v5
+  #219 invoke-static        v1, v2, Ljava/lang/Math;->sqrt(D)D
+  #220 move-result-wide     v1
+  #221 double-to-float      v1, v1
+  #222 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #223 move-result-object   v2
+  #224 invoke-direct        v0, v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectWidth(Landroid/graphics/RectF;)F
+  #225 move-result          v2
+  #226 invoke-virtual       v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #227 move-result-object   v5
+  #228 invoke-direct        v0, v5, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectHeight(Landroid/graphics/RectF;)F
+  #229 move-result          v5
+  #230 invoke-static        v2, v5, Ljava/lang/Math;->max(F F)F
+  #231 move-result          v2
+  #232 const/high16         v5, 16384 # [2.0]
+  #233 mul-float/2addr      v2, v5
+  #234 add-float            v2, v2, v22
+  #235 div-float/2addr      v1, v2
+  #236 sub-float            v1, v22, v1
+  #237 const/4              v2, 0
+  #238 invoke-static        v2, v1, Ljava/lang/Math;->max(F F)F
+  #239 move-result          v1
+  #240 const/high16         v5, 16192 # [0.75]
+  #241 mul-float            v5, v5, v33
+  #242 const/high16         v32, 16000 # [0.25]
+  #243 mul-float            v1, v1, v32
+  #244 add-float/2addr      v5, v1
+  #245 cmpl-float           v1, v5, v29
+  #246 if-lez               v1, +5
+  #247 move/from16          v29, v5
+  #248 goto                 +3
+  #249 move/from16          v27, v28
+  #250 move/from16          v28, v27
+  #251 goto                 +a
+  #252 move/from16          v30, v2
+  #253 const/4              v2, 0
+  #254 goto                 +6
+  #255 move-object/from16   v37, v1
+  #256 move/from16          v30, v2
+  #257 move                 v2, v5
+  #258 move-object/from16   v1, v37
+  #259 move                 v5, v2
+  #260 move/from16          v2, v30
+  #261 move/from16          v27, v31
+  #262 goto/16              -98
+  #263 move-object/from16   v37, v1
+  #264 move/from16          v30, v2
+  #265 move                 v2, v5
+  #266 if-ltz               v28, +6
+  #267 aput-boolean         v19, v3, v28
+  #268 aput                 v28, v10, v11
+  #269 move-object/from16   v1, v37
+  #270 move                 v5, v2
+  #271 move/from16          v11, v21
+  #272 move/from16          v15, v25
+  #273 move/from16          v2, v30
+  #274 const/4              v12, -1
+  #275 const                v14, 1045220557 # [0.20000000298023224]
+  #276 goto/16              -e5
+  #277 move-object/from16   v37, v1
+  #278 move/from16          v30, v2
+  #279 move/from16          v25, v15
+  #280 invoke-interface/range v37, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #281 move-result-object   v1
+  #282 move/from16          v2, v20
+  #283 invoke-interface     v1, Ljava/util/Iterator;->hasNext()Z
+  #284 move-result          v4
+  #285 if-eqz               v4, +13c
+  #286 invoke-interface     v1, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #287 move-result-object   v4
+  #288 add-int/lit8         v5, v2, 1
+  #289 if-gez               v2, +5
+  #290 invoke-static        Lkotlin/collections/CollectionsKt;->throwIndexOverflow()V
+  #291 check-cast           v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;
+  #292 aget                 v2, v10, v2
+  #293 if-ltz               v2, +11f
+  #294 iget-object          v11, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #295 invoke-interface     v11, v2, Ljava/util/List;->get(I)Ljava/lang/Object;
+  #296 move-result-object   v2
+  #297 check-cast           v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #298 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #299 move-result-object   v11
+  #300 invoke-direct        v0, v11, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerX(Landroid/graphics/RectF;)F
+  #301 move-result          v11
+  #302 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #303 move-result-object   v12
+  #304 invoke-direct        v0, v12, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerY(Landroid/graphics/RectF;)F
+  #305 move-result          v12
+  #306 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #307 move-result-object   v13
+  #308 aget                 v13, v13, v20
+  #309 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #310 move-result-object   v14
+  #311 aget                 v14, v14, v19
+  #312 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #313 move-result-object   v15
+  #314 aget                 v15, v15, v20
+  #315 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #316 move-result-object   v21
+  #317 aget                 v21, v21, v20
+  #318 add-float            v21, v21, v8
+  #319 div-float            v15, v15, v21
+  #320 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #321 move-result-object   v21
+  #322 aget                 v21, v21, v19
+  #323 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #324 move-result-object   v23
+  #325 aget                 v23, v23, v19
+  #326 add-float            v23, v23, v8
+  #327 div-float            v21, v21, v23
+  #328 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #329 move-result-object   v23
+  #330 aget                 v24, v23, v20
+  #331 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #332 move-result-object   v27
+  #333 aget                 v27, v27, v20
+  #334 sub-float            v11, v11, v27
+  #335 mul-float/2addr      v11, v15
+  #336 add-float            v24, v24, v11
+  #337 aput                 v24, v23, v20
+  #338 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #339 move-result-object   v11
+  #340 aget                 v23, v11, v19
+  #341 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #342 move-result-object   v24
+  #343 aget                 v24, v24, v19
+  #344 sub-float            v12, v12, v24
+  #345 mul-float            v12, v12, v21
+  #346 add-float            v23, v23, v12
+  #347 aput                 v23, v11, v19
+  #348 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getLastUpdateMs()J
+  #349 move-result-wide     v11
+  #350 sub-long             v11, v6, v11
+  #351 long-to-float        v11, v11
+  #352 div-float            v11, v11, v25
+  #353 const                v12, 981668463 # [0.0010000000474974513]
+  #354 move-object/from16   v23, v1
+  #355 const                v1, 1045220557 # [0.20000000298023224]
+  #356 invoke-static        v11, v12, v1, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #357 move-result          v11
+  #358 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #359 move-result-object   v12
+  #360 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #361 move-result-object   v24
+  #362 aget                 v24, v24, v17
+  #363 const                v26, 1057803469 # [0.550000011920929]
+  #364 mul-float            v24, v24, v26
+  #365 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #366 move-result-object   v27
+  #367 aget                 v27, v27, v20
+  #368 sub-float            v27, v27, v13
+  #369 div-float            v27, v27, v11
+  #370 const                v13, 1055286886 # [0.44999998807907104]
+  #371 mul-float            v27, v27, v13
+  #372 add-float            v24, v24, v27
+  #373 aput                 v24, v12, v17
+  #374 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #375 move-result-object   v12
+  #376 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #377 move-result-object   v24
+  #378 aget                 v24, v24, v16
+  #379 mul-float            v24, v24, v26
+  #380 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #381 move-result-object   v26
+  #382 aget                 v26, v26, v19
+  #383 sub-float            v26, v26, v14
+  #384 div-float            v26, v26, v11
+  #385 mul-float            v26, v26, v13
+  #386 add-float            v24, v24, v26
+  #387 aput                 v24, v12, v16
+  #388 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #389 move-result-object   v11
+  #390 aget                 v12, v11, v20
+  #391 sub-float            v13, v22, v15
+  #392 mul-float/2addr      v12, v13
+  #393 aput                 v12, v11, v20
+  #394 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getCovariance()[F
+  #395 move-result-object   v11
+  #396 aget                 v12, v11, v19
+  #397 sub-float            v13, v22, v21
+  #398 mul-float/2addr      v12, v13
+  #399 aput                 v12, v11, v19
+  #400 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getWidth()F
+  #401 move-result          v11
+  #402 sub-float            v12, v22, v9
+  #403 mul-float/2addr      v11, v12
+  #404 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #405 move-result-object   v13
+  #406 invoke-direct        v0, v13, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectWidth(Landroid/graphics/RectF;)F
+  #407 move-result          v13
+  #408 mul-float/2addr      v13, v9
+  #409 add-float/2addr      v11, v13
+  #410 invoke-virtual       v2, v11, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setWidth(F)V
+  #411 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getHeight()F
+  #412 move-result          v11
+  #413 mul-float/2addr      v11, v12
+  #414 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #415 move-result-object   v12
+  #416 invoke-direct        v0, v12, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectHeight(Landroid/graphics/RectF;)F
+  #417 move-result          v12
+  #418 mul-float/2addr      v12, v9
+  #419 add-float/2addr      v11, v12
+  #420 invoke-virtual       v2, v11, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setHeight(F)V
+  #421 new-instance         v11, Landroid/graphics/RectF;
+  #422 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #423 move-result-object   v12
+  #424 invoke-direct        v11, v12, Landroid/graphics/RectF;-><init>(Landroid/graphics/RectF;)V
+  #425 invoke-virtual       v2, v11, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setBox(Landroid/graphics/RectF;)V
+  #426 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassName()Ljava/lang/String;
+  #427 move-result-object   v11
+  #428 invoke-virtual       v2, v11, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setClassName(Ljava/lang/String;)V
+  #429 invoke-virtual       v4, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getScore()F
+  #430 move-result          v4
+  #431 invoke-virtual       v2, v4, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setScore(F)V
+  #432 move/from16          v4, v20
+  #433 invoke-virtual       v2, v4, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setMissed(I)V
+  #434 invoke-virtual       v2, v6, v7, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setLastUpdateMs(J)V
+  #435 goto                 +6
+  #436 move-object/from16   v23, v1
+  #437 const                v1, 1045220557 # [0.20000000298023224]
+  #438 move                 v2, v5
+  #439 move-object/from16   v1, v23
+  #440 const/16             v20, 0
+  #441 goto/16              -13e
+  #442 iget-object          v1, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #443 check-cast           v1, Ljava/lang/Iterable;
+  #444 invoke-interface     v1, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #445 move-result-object   v1
+  #446 const/4              v4, 0
+  #447 invoke-interface     v1, Ljava/util/Iterator;->hasNext()Z
+  #448 move-result          v2
+  #449 if-eqz               v2, +6d
+  #450 invoke-interface     v1, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #451 move-result-object   v2
+  #452 add-int/lit8         v5, v4, 1
+  #453 if-gez               v4, +5
+  #454 invoke-static        Lkotlin/collections/CollectionsKt;->throwIndexOverflow()V
+  #455 check-cast           v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #456 aget-boolean         v4, v3, v4
+  #457 if-nez               v4, +58
+  #458 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getMissed()I
+  #459 move-result          v4
+  #460 add-int/lit8         v4, v4, 1
+  #461 invoke-virtual       v2, v4, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setMissed(I)V
+  #462 new-instance         v4, Landroid/graphics/RectF;
+  #463 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #464 move-result-object   v8
+  #465 const/16             v20, 0
+  #466 aget                 v8, v8, v20
+  #467 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getWidth()F
+  #468 move-result          v9
+  #469 mul-float            v9, v9, v18
+  #470 sub-float/2addr      v8, v9
+  #471 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #472 move-result-object   v9
+  #473 aget                 v9, v9, v19
+  #474 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getHeight()F
+  #475 move-result          v11
+  #476 mul-float            v11, v11, v18
+  #477 sub-float/2addr      v9, v11
+  #478 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #479 move-result-object   v11
+  #480 aget                 v11, v11, v20
+  #481 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getWidth()F
+  #482 move-result          v12
+  #483 mul-float            v12, v12, v18
+  #484 add-float/2addr      v11, v12
+  #485 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #486 move-result-object   v12
+  #487 aget                 v12, v12, v19
+  #488 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getHeight()F
+  #489 move-result          v13
+  #490 mul-float            v13, v13, v18
+  #491 add-float/2addr      v12, v13
+  #492 invoke-direct        v4, v8, v9, v11, v12, Landroid/graphics/RectF;-><init>(F F F F)V
+  #493 invoke-virtual       v2, v4, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setBox(Landroid/graphics/RectF;)V
+  #494 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getScore()F
+  #495 move-result          v4
+  #496 const                v8, 1062836634 # [0.8500000238418579]
+  #497 mul-float/2addr      v4, v8
+  #498 invoke-virtual       v2, v4, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setScore(F)V
+  #499 invoke-virtual       v2, v6, v7, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->setLastUpdateMs(J)V
+  #500 goto                 +3
+  #501 const/16             v20, 0
+  #502 move                 v4, v5
+  #503 goto                 -70
+  #504 const/16             v20, 0
+  #505 invoke-interface/range v37, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #506 move-result-object   v18
+  #507 move/from16          v4, v20
+  #508 invoke-interface/range v18, Ljava/util/Iterator;->hasNext()Z
+  #509 move-result          v1
+  #510 if-eqz               v1, +d1
+  #511 invoke-interface/range v18, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #512 move-result-object   v1
+  #513 add-int/lit8         v21, v4, 1
+  #514 if-gez               v4, +5
+  #515 invoke-static        Lkotlin/collections/CollectionsKt;->throwIndexOverflow()V
+  #516 move-object/from16   v22, v1
+  #517 check-cast           v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;
+  #518 aget                 v1, v10, v4
+  #519 if-gez               v1, +b0
+  #520 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #521 move-result-object   v1
+  #522 invoke-direct        v0, v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectWidth(Landroid/graphics/RectF;)F
+  #523 move-result          v9
+  #524 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #525 move-result-object   v1
+  #526 invoke-direct        v0, v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->rectHeight(Landroid/graphics/RectF;)F
+  #527 move-result          v1
+  #528 move-object          v2, v10
+  #529 move                 v10, v1
+  #530 new-instance         v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #531 move-object          v3, v2
+  #532 iget                 v2, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->nextTrackId I
+  #533 add-int/lit8         v4, v2, 1
+  #534 iput                 v4, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->nextTrackId I
+  #535 move-object          v4, v3
+  #536 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassId()I
+  #537 move-result          v3
+  #538 move-object          v5, v4
+  #539 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassName()Ljava/lang/String;
+  #540 move-result-object   v4
+  #541 move-object          v8, v5
+  #542 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getScore()F
+  #543 move-result          v5
+  #544 move-object          v11, v8
+  #545 new-instance         v8, Landroid/graphics/RectF;
+  #546 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #547 move-result-object   v12
+  #548 invoke-direct        v8, v12, Landroid/graphics/RectF;-><init>(Landroid/graphics/RectF;)V
+  #549 const/16             v14, 1792
+  #550 const/4              v15, 0
+  #551 move-object          v12, v11
+  #552 const/4              v11, 0
+  #553 move-object          v13, v12
+  #554 const/4              v12, 0
+  #555 move-object/from16   v23, v13
+  #556 const/4              v13, 0
+  #557 move/from16          v34, v30
+  #558 invoke-direct/range  v1 ... v15, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;-><init>(I I Ljava/lang/String; F J Landroid/graphics/RectF; F F I [F [F I Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+  #559 invoke-virtual       v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #560 move-result-object   v2
+  #561 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #562 move-result-object   v3
+  #563 invoke-direct        v0, v3, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerX(Landroid/graphics/RectF;)F
+  #564 move-result          v3
+  #565 aput                 v3, v2, v20
+  #566 invoke-virtual       v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #567 move-result-object   v1
+  #568 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #569 move-result-object   v2
+  #570 invoke-direct        v0, v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerY(Landroid/graphics/RectF;)F
+  #571 move-result          v2
+  #572 aput                 v2, v1, v19
+  #573 iget-object          v1, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #574 check-cast           v1, Ljava/util/Collection;
+  #575 move-object          v2, v1
+  #576 new-instance         v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #577 move-object          v3, v2
+  #578 iget                 v2, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->nextTrackId I
+  #579 add-int/lit8         v4, v2, 1
+  #580 iput                 v4, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->nextTrackId I
+  #581 move-object          v4, v3
+  #582 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassId()I
+  #583 move-result          v3
+  #584 move-object          v5, v4
+  #585 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getClassName()Ljava/lang/String;
+  #586 move-result-object   v4
+  #587 move-object          v6, v5
+  #588 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getScore()F
+  #589 move-result          v5
+  #590 new-instance         v8, Landroid/graphics/RectF;
+  #591 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #592 move-result-object   v7
+  #593 invoke-direct        v8, v7, Landroid/graphics/RectF;-><init>(Landroid/graphics/RectF;)V
+  #594 move-object/from16   v35, v6
+  #595 move-wide/from16     v6, v38
+  #596 invoke-direct/range  v1 ... v15, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;-><init>(I I Ljava/lang/String; F J Landroid/graphics/RectF; F F I [F [F I Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+  #597 invoke-virtual       v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #598 move-result-object   v2
+  #599 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #600 move-result-object   v3
+  #601 invoke-direct        v0, v3, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerX(Landroid/graphics/RectF;)F
+  #602 move-result          v3
+  #603 aput                 v3, v2, v20
+  #604 invoke-virtual       v1, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #605 move-result-object   v2
+  #606 invoke-virtual/range v22, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;->getRect()Landroid/graphics/RectF;
+  #607 move-result-object   v3
+  #608 invoke-direct        v0, v3, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->centerY(Landroid/graphics/RectF;)F
+  #609 move-result          v3
+  #610 aput                 v3, v2, v19
+  #611 move-object/from16   v2, v35
+  #612 invoke-interface     v2, v1, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
+  #613 goto                 +5
+  #614 move-object/from16   v23, v10
+  #615 move/from16          v34, v30
+  #616 move-wide/from16     v6, v38
+  #617 move/from16          v4, v21
+  #618 move-object/from16   v10, v23
+  #619 move/from16          v30, v34
+  #620 goto/16              -d3
+  #621 move/from16          v34, v30
+  #622 iget-object          v1, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #623 new-instance         v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$$ExternalSyntheticLambda0;
+  #624 move/from16          v3, v34
+  #625 invoke-direct        v2, v3, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$$ExternalSyntheticLambda0;-><init>(I)V
+  #626 invoke-static        v1, v2, Lkotlin/collections/CollectionsKt;->removeAll(Ljava/util/List; Lkotlin/jvm/functions/Function1;)Z
+  #627 iget-object          v0, v0, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker;->trackedObjects Ljava/util/List;
+  #628 check-cast           v0, Ljava/lang/Iterable;
+  #629 new-instance         v1, Ljava/util/ArrayList;
+  #630 const/16             v2, 10
+  #631 invoke-static        v0, v2, Lkotlin/collections/CollectionsKt;->collectionSizeOrDefault(Ljava/lang/Iterable; I)I
+  #632 move-result          v2
+  #633 invoke-direct        v1, v2, Ljava/util/ArrayList;-><init>(I)V
+  #634 check-cast           v1, Ljava/util/Collection;
+  #635 invoke-interface     v0, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+  #636 move-result-object   v0
+  #637 invoke-interface     v0, Ljava/util/Iterator;->hasNext()Z
+  #638 move-result          v2
+  #639 if-eqz               v2, +41
+  #640 invoke-interface     v0, Ljava/util/Iterator;->next()Ljava/lang/Object;
+  #641 move-result-object   v2
+  #642 check-cast           v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;
+  #643 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #644 move-result-object   v3
+  #645 aget                 v3, v3, v17
+  #646 const                v4, 1015580809 # [0.01666666753590107]
+  #647 mul-float            v12, v3, v4
+  #648 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getState()[F
+  #649 move-result-object   v3
+  #650 aget                 v3, v3, v16
+  #651 mul-float            v13, v3, v4
+  #652 new-instance         v5, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;
+  #653 new-instance         v6, Landroid/graphics/RectF;
+  #654 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getBox()Landroid/graphics/RectF;
+  #655 move-result-object   v3
+  #656 invoke-direct        v6, v3, Landroid/graphics/RectF;-><init>(Landroid/graphics/RectF;)V
+  #657 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getLabel()I
+  #658 move-result          v7
+  #659 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getClassName()Ljava/lang/String;
+  #660 move-result-object   v8
+  #661 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getScore()F
+  #662 move-result          v9
+  #663 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getId()I
+  #664 move-result          v10
+  #665 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/inference/KalmanObjectTracker$TrackedObject;->getMissed()I
+  #666 move-result          v11
+  #667 invoke-direct/range  v5 ... v13, Lcom/yolotouchhelp/aimbot/model/DetectionInfo;-><init>(Landroid/graphics/RectF; I Ljava/lang/String; F I I F F)V
+  #668 invoke-interface     v1, v5, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
+  #669 goto                 -44
+  #670 check-cast           v1, Ljava/util/List;
+  #671 return-object        v1
+
+==== Lcom/yolotouchhelp/aimbot/injector/GyroController;
+--- injectCommandLine (F F F F)V
+  #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+  #01 if-nez               v0, +3
+  #02 return-void          
+  #03 iget-object          v2, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+  #04 monitor-enter        v2
+  #05 const/16             v1, 44
+  #06 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+  #07 const/16             v3, 48
+  #08 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+  #09 const/16             v3, 52
+  #10 invoke-virtual       v0, v3, v5, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+  #11 const/16             v3, 56
+  #12 invoke-virtual       v0, v3, v6, Ljava/nio/MappedByteBuffer;->putFloat(I F)Ljava/nio/ByteBuffer;
+  #13 const/16             v3, 40
+  #14 invoke-virtual       v0, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #15 move-result          v4
+  #16 add-int/lit8         v4, v4, 1
+  #17 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+  #18 monitor-exit         v2
+  #19 return-void          
+  #20 move-exception       v3
+  #21 monitor-exit         v2
+  #22 throw                v3
+--- setAxes (I I)V
+  #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+  #01 if-nez               v0, +3
+  #02 return-void          
+  #03 iget-object          v2, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->writeLock Ljava/lang/Object;
+  #04 monitor-enter        v2
+  #05 const/16             v1, 120
+  #06 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+  #07 const/16             v3, 124
+  #08 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+  #09 const/16             v3, 40
+  #10 invoke-virtual       v0, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #11 move-result          v4
+  #12 add-int/lit8         v4, v4, 1
+  #13 invoke-virtual       v0, v3, v4, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+  #14 monitor-exit         v2
+  #15 return-void          
+  #16 move-exception       v3
+  #17 monitor-exit         v2
+  #18 throw                v3
+--- setEnabled (Z)V
+  #00 iget-object          v0, v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+  #01 if-nez               v0, +3
+  #02 goto                 +b
+  #03 const/16             v1, 8
+  #04 invoke-virtual       v0, v1, v3, Ljava/nio/MappedByteBuffer;->putInt(I I)Ljava/nio/ByteBuffer;
+  #05 if-nez               v3, +5
+  #06 invoke-virtual       v2, Lcom/yolotouchhelp/aimbot/injector/GyroController;->clearPulse()V
+  #07 return-void          
+--- stats ()Ljava/lang/String;
+  #00 iget-object          v6, v6, Lcom/yolotouchhelp/aimbot/injector/GyroController;->mapped Ljava/nio/MappedByteBuffer;
+  #01 if-nez               v6, +5
+  #02 const-string         v6, '未初始化'
+  #03 return-object        v6
+  #04 const/16             v0, 80
+  #05 invoke-virtual       v6, v0, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #06 move-result          v0
+  #07 if-eqz               v0, +2b
+  #08 const/4              v1, 1
+  #09 if-eq                v0, v1, +25
+  #10 const/4              v1, 4
+  #11 if-eq                v0, v1, +1f
+  #12 const/16             v1, 16
+  #13 if-eq                v0, v1, +18
+  #14 new-instance         v1, Ljava/lang/StringBuilder;
+  #15 const-string         v2, '其他('
+  #16 invoke-direct        v1, v2, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #17 invoke-virtual       v1, v0, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #18 move-result-object   v0
+  #19 const-string         v1, ')'
+  #20 invoke-virtual       v0, v1, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #21 move-result-object   v0
+  #22 invoke-virtual       v0, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #23 move-result-object   v0
+  #24 goto                 +c
+  #25 const-string         v0, '陀螺仪*'
+  #26 goto                 +9
+  #27 const-string         v0, '陀螺仪'
+  #28 goto                 +6
+  #29 const-string         v0, '加速度计'
+  #30 goto                 +3
+  #31 const-string         v0, '无'
+  #32 const/16             v1, 128
+  #33 invoke-virtual       v6, v1, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #34 move-result          v1
+  #35 const/16             v2, 76
+  #36 invoke-virtual       v6, v2, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #37 move-result          v2
+  #38 const/16             v3, 20
+  #39 invoke-virtual       v6, v3, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #40 move-result          v3
+  #41 const/16             v4, 60
+  #42 invoke-virtual       v6, v4, Ljava/nio/MappedByteBuffer;->getInt(I)I
+  #43 move-result          v6
+  #44 new-instance         v4, Ljava/lang/StringBuilder;
+  #45 const-string         v5, 'hookErr='
+  #46 invoke-direct        v4, v5, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  #47 invoke-virtual       v4, v3, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #48 move-result-object   v3
+  #49 const-string         v4, ' 读数='
+  #50 invoke-virtual       v3, v4, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #51 move-result-object   v3
+  #52 invoke-virtual       v3, v2, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #53 move-result-object   v2
+  #54 const-string         v3, ' 类型='
+  #55 invoke-virtual       v2, v3, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #56 move-result-object   v2
+  #57 invoke-virtual       v2, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #58 move-result-object   v0
+  #59 const-string         v2, ' 注入='
+  #60 invoke-virtual       v0, v2, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #61 move-result-object   v0
+  #62 invoke-virtual       v0, v6, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #63 move-result-object   v6
+  #64 const-string         v0, ' 重力='
+  #65 invoke-virtual       v6, v0, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  #66 move-result-object   v6
+  #67 invoke-virtual       v6, v1, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  #68 move-result-object   v6
+  #69 invoke-virtual       v6, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  #70 move-result-object   v6
+  #71 return-object        v6
+
+==== Lcom/yolotouchhelp/aimbot/model/BezierMover;
+--- smoothstep (F)F
+  #00 mul-float            v1, v2, v2
+  #01 const/high16         v0, 16384 # [2.0]
+  #02 mul-float/2addr      v2, v0
+  #03 const/high16         v0, 16448 # [3.0]
+  #04 sub-float/2addr      v0, v2
+  #05 mul-float/2addr      v1, v0
+  #06 return               v1
+--- start (J J)V
+  #00 iput-wide            v1, v0, Lcom/yolotouchhelp/aimbot/model/BezierMover;->startTime J
+  #01 iput-wide            v3, v0, Lcom/yolotouchhelp/aimbot/model/BezierMover;->endTime J
+  #02 const/4              v1, 0
+  #03 iput                 v1, v0, Lcom/yolotouchhelp/aimbot/model/BezierMover;->prevRawT F
+  #04 const/4              v1, 1
+  #05 iput-boolean         v1, v0, Lcom/yolotouchhelp/aimbot/model/BezierMover;->active Z
+  #06 return-void          
+--- tickRatio (J)F
+  #00 iget-boolean         v0, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->active Z
+  #01 const/4              v1, 0
+  #02 if-nez               v0, +3
+  #03 return               v1
+  #04 iget-wide            v2, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->endTime J
+  #05 iget-wide            v4, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->startTime J
+  #06 sub-long/2addr       v2, v4
+  #07 long-to-float        v0, v2
+  #08 const/high16         v2, 16256 # [1.0]
+  #09 invoke-static        v0, v2, Lkotlin/ranges/RangesKt;->coerceAtLeast(F F)F
+  #10 move-result          v0
+  #11 iget-wide            v3, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->startTime J
+  #12 sub-long/2addr       v7, v3
+  #13 long-to-float        v7, v7
+  #14 div-float/2addr      v7, v0
+  #15 invoke-static        v7, v1, v2, Lkotlin/ranges/RangesKt;->coerceIn(F F F)F
+  #16 move-result          v7
+  #17 invoke-direct        v6, v7, Lcom/yolotouchhelp/aimbot/model/BezierMover;->smoothstep(F)F
+  #18 move-result          v8
+  #19 iget                 v0, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->prevRawT F
+  #20 sub-float            v0, v8, v0
+  #21 iput                 v8, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->prevRawT F
+  #22 cmpl-float           v7, v7, v2
+  #23 if-ltz               v7, +5
+  #24 const/4              v7, 0
+  #25 iput-boolean         v7, v6, Lcom/yolotouchhelp/aimbot/model/BezierMover;->active Z
+  #26 invoke-static        v0, v1, Lkotlin/ranges/RangesKt;->coerceAtLeast(F F)F
+  #27 move-result          v6
+  #28 return               v6

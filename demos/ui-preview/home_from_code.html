@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* 所有值来自 MainActivity.kt buildUi() 源码。density=1 时 1dp=1px，这里按 540px 宽(≈2.75x)等比缩放便于查看 */
+:root{ --scale:2.75; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Noto Sans CJK SC',sans-serif;}
+body{ width:calc(540px); background:#faf8fa; }
+.root{ display:flex; flex-direction:column; padding:calc(20px*var(--scale)) calc(20px*var(--scale)) calc(24px*var(--scale)) calc(20px*var(--scale)); background:rgb(250,248,250); }
+/* 标题 textSize=30f bold rgb(95,72,108) padding bottom 2dp */
+.title{ font-size:calc(30px*var(--scale)/2); font-weight:bold; color:rgb(95,72,108); padding-bottom:calc(2px*var(--scale)); }
+.sub{ font-size:calc(14px*var(--scale)/2); color:rgb(170,152,175); }
+/* statusView 14f rgb(95,160,125) bg238,248,241 radius18dp stroke1dp 178,218,195 pad20/10 topMargin10 */
+.status{ align-self:flex-start; font-size:calc(14px*var(--scale)/2); color:rgb(95,160,125);
+  background:rgb(238,248,241); border:calc(1px*var(--scale)) solid rgb(178,218,195);
+  border-radius:calc(18px*var(--scale)); padding:calc(10px*var(--scale)) calc(20px*var(--scale)); margin-top:calc(10px*var(--scale)); }
+/* imageFrame MATCH_PARENT x 260dp topMargin18 bg252,249,251 radius24 stroke2dp 230,218,232 pad8 */
+.imageFrame{ height:calc(260px*var(--scale)); margin-top:calc(18px*var(--scale));
+  background:rgb(252,249,251); border:calc(2px*var(--scale)) solid rgb(230,218,232);
+  border-radius:calc(24px*var(--scale)); padding:calc(8px*var(--scale)); display:flex; align-items:center; justify-content:center; }
+.imageFrame .ph{ color:rgb(170,152,175); font-size:calc(13px*var(--scale)/2); text-align:center; }
+/* thresholdCard MATCH_PARENT x WRAP topMargin16 bg253,250,253 radius18 stroke1dp 232,222,234 pad16/12 */
+.thresholdCard{ margin-top:calc(16px*var(--scale)); background:rgb(253,250,253);
+  border:calc(1px*var(--scale)) solid rgb(232,222,234); border-radius:calc(18px*var(--scale));
+  padding:calc(12px*var(--scale)) calc(16px*var(--scale)); display:flex; flex-direction:column; gap:calc(10px*var(--scale)); }
+.thresholdText{ font-size:calc(15px*var(--scale)/2); color:rgb(115,98,125); }
+.seek{ height:calc(6px*var(--scale)); background:rgb(226,214,232); border-radius:calc(3px*var(--scale)); position:relative; }
+.seek .fill{ width:40%; height:100%; background:rgb(158,126,178); border-radius:calc(3px*var(--scale)); }
+.seek .thumb{ position:absolute; left:40%; top:50%; transform:translate(-50%,-50%); width:calc(22px*var(--scale)); height:calc(22px*var(--scale)); background:rgb(158,126,178); border-radius:50%; }
+/* buttons MATCH_PARENT x WRAP topMargin16 bg253,250,253 radius18 stroke1dp 232,222,234 pad12 */
+.buttons{ margin-top:calc(16px*var(--scale)); background:rgb(253,250,253);
+  border:calc(1px*var(--scale)) solid rgb(232,222,234); border-radius:calc(18px*var(--scale));
+  padding:calc(12px*var(--scale)); display:flex; flex-direction:column; gap:calc(6px*var(--scale)); }
+/* makeButton: 13f rgb(100,85,112) bg255,253,255 radius12 stroke1dp 214,198,220 minHeight44dp pad8/4 */
+.btn{ font-size:calc(13px*var(--scale)/2); color:rgb(100,85,112); background:rgb(255,253,255);
+  border:calc(1px*var(--scale)) solid rgb(214,198,220); border-radius:calc(12px*var(--scale));
+  min-height:calc(44px*var(--scale)/2.4); padding:calc(4px*var(--scale)) calc(8px*var(--scale));
+  display:flex; align-items:center; justify-content:center; text-align:center; }
+.row{ display:flex; gap:calc(10px*var(--scale)); }
+.row .btn{ flex:1; }
+/* windowToggleButton topMargin6dp */
+.mt6{ margin-top:calc(6px*var(--scale)); }
+</style></head><body>
+<div class="root">
+  <div class="title">VisionDetector</div>
+  <div class="sub">智能识别 · 实时检测</div>
+  <div class="status">●  模型已就绪</div>
+  <div class="imageFrame"><div class="ph">[抓屏画面 - 运行时数据，源码无静态图]</div></div>
+  <div class="thresholdCard">
+    <div class="thresholdText">检测阈值：40%</div>
+    <div class="seek"><div class="fill"></div><div class="thumb"></div></div>
+  </div>
+  <div class="buttons">
+    <div class="btn">① 检测/申请 Shizuku 权限</div>
+    <div class="row"><div class="btn">● Shizuku 方案（免root）</div><div class="btn">○ ROOT 方案（需root）</div></div>
+    <div class="btn">● 无障碍手势</div>
+    <div class="row"><div class="btn">● dev独立触点</div><div class="btn">○ 按键映射</div></div>
+    <div class="btn">○ uinput虚拟设备</div>
+    <div class="btn">② 启动屏幕检测</div>
+    <div class="btn">停止检测</div>
+    <div class="btn mt6">③ 打开/隐藏悬浮窗</div>
+    <div class="row"><div class="btn">打开三角洲行动</div><div class="btn">自定义游戏包名</div></div>
+    <div class="row"><div class="btn">导入瞄准模型</div><div class="btn">扫描模型文件</div></div>
+    <div class="row"><div class="btn">无障碍跳转授权</div><div class="btn">无障碍状态</div></div>
+    <div class="row"><div class="btn">ROOT 检测</div><div class="btn">无障碍检测</div></div>
+    <div class="btn">/dev 权限诊断</div>
+  </div>
+</div>
+</body></html>

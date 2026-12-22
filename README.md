@@ -9,8 +9,9 @@
 1. **桥桩（bridge）**：用 JS 复刻这些 host，让页面在 `http://127.0.0.1:<port>` 下可交互。
 2. **截图管线**：把每个界面渲染成 2× PNG（含动画末帧烘值），并汇总成一张联系表 + 一个画廊页。
 
-> 仓库不含 App 的 `assets/`（图片、字体、`main_ui.html` 本体）与 APK，也不含反编译产物。
-> 只放这套预览/截图工具的源码，用 `ASSETS_DIR` 指向你自己的资产目录即可。
+> 仓库分两部分：**预览/截图工具的源码**（`tools/`、`demo/`）和**逆向分析产物**
+> （`models/`、`algorithms/`、`root/`、`demos/`、`docs/`）。APK 本体（`*.apk`）和抽出来的
+> 其它 `assets/`、`res/`、`lib/` 文件不入库；跑预览工具时用 `ASSETS_DIR` 指向你自己的资产目录。
 
 ## 目录
 
@@ -25,7 +26,24 @@ tools/
 demo/
   index.html          桥桩自测页（不需要 App 资产）
   notice.html         二级页样例
+models/               11 个 TFLite 推理模型 + models.json 注册表（109.8 MiB）
+algorithms/           应用自有代码的 smali（501 个）+ 算法 dump（Kalman / Bezier / Gyro / uinput）
+root/                 root 注入方案：daemon 行协议、内核驱动 aim_touch、改包脚本、libroot_daemon.so
+demos/                5 个 HTML 演示 + ui-preview/ 12 个悬浮窗样式预览（自包含，可直接打开）
+docs/                 逆向报告 REPORT.md、assets 清单 ASSETS.md
 ```
+
+### 逆向分析产物
+
+| 目录 | 内容 | 说明 |
+| --- | --- | --- |
+| [`models/`](models/README.md) | 11 个 `.tflite`（109.8 MiB）+ `models.json` | 推理模型与注册表，APK `assets/` 原样拷贝 |
+| [`algorithms/`](algorithms/README.md) | 501 个 smali + `notes/` 指令级 dump | 应用自有代码 `com.yolotouchhelp.aimbot`，推理 → 跟踪 → 瞄准/开火 → 注入链路 |
+| [`root/`](root/README.md) | daemon 行协议、内核驱动 `aim_touch`、改包脚本、`libroot_daemon.so` | 三条注入路径：root daemon / 内核驱动 / Shizuku |
+| [`demos/`](demos/README.md) | 5 个 HTML 演示 + `ui-preview/` 12 个样式预览 | 自包含页面，双击即可在浏览器打开 |
+| [`docs/`](docs/README.md) | `REPORT.md`（逆向报告）、`ASSETS.md`（assets 清单） | 清单/资源/代码/native/assets 还原记录 |
+
+模型、smali、daemon 二进制等来自被分析的 APK，不在本仓库 MIT 许可覆盖范围内，详见各目录 README。
 
 ## 快速开始
 
@@ -126,4 +144,7 @@ html/css/js/json/png/jpg/gif/svg/mp3/m4a/wav/ogg/tflite。
 
 ## 许可
 
-未附许可文件，默认保留所有权利。
+本仓库的预览/截图工具源码以 MIT 许可发布，见 [LICENSE](LICENSE)。
+
+`models/`、`algorithms/`、`root/`、`demos/`、`docs/` 里的逆向分析产物来自被分析的 APK，
+不在 MIT 许可覆盖范围内；`root/kernel/aim_touch.c` 沿用上游的 GPL。

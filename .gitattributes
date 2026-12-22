@@ -3,3 +3,5 @@
 *.jpg binary
 *.mp3 binary
 *.apk binary
+*.tflite binary
+*.so binary
