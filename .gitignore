@@ -1,0 +1,9 @@
+node_modules/
+out/
+*.apk
+*.zip
+*.png
+*.jpg
+*.mp3
+!demo/**
+.DS_Store

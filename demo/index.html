@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>bridge demo</title>
+<style>
+  body { margin:0; padding:24px; font:14px/1.6 -apple-system,"PingFang SC",sans-serif; background:#0f131b; color:#e5e7eb; }
+  h1 { font-size:17px; margin:0 0 4px; }
+  p.hint { color:#8b93a1; margin:0 0 18px; }
+  button { display:block; width:100%; max-width:420px; margin:8px 0; padding:12px 14px; text-align:left;
+           border:1px solid #2a3242; border-radius:12px; background:#171d28; color:#e5e7eb; font:inherit; cursor:pointer; }
+  button:hover { border-color:#3b82f6; }
+  code { color:#7dd3fc; }
+</style>
+</head>
+<body>
+<h1>桥桩自测页</h1>
+<p class="hint">用 <code>npm run demo</code> 启动后访问 <code>http://127.0.0.1:8899/</code>。这个页面模拟 App 的 WebView，检验 <code>window.YoloTouchHelpApp</code> 有没有被桥桩接管。</p>
+<button onclick="invokeNative('openNotice')">openNotice → 应跳到 notice.html</button>
+<button onclick="invokeNative('openThemeSettings')">openThemeSettings → 目标页不存在时会有页内提示</button>
+<button onclick="invokeNative('exitApp')">exitApp → 原生专属，应弹提示</button>
+<button onclick="window.ThemeHost.setToggle('voice', false)">ThemeHost.setToggle('voice', false)</button>
+<button onclick="alert(JSON.stringify(window.__bridgeLog.slice(-5)))">看 __bridgeLog 最近 5 条</button>
+<script>
+// App 页面里的原始写法，桥桩并不替换它，只提供 window.YoloTouchHelpApp
+function invokeNative(m) {
+  if (window.YoloTouchHelpApp && typeof window.YoloTouchHelpApp[m] === 'function') window.YoloTouchHelpApp[m]();
+}
+</script>
+</body>
+</html>

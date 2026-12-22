@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>大肥鱼界面截图生成器</title>
+<style>
+  html, body { margin: 0; background: #12151c; }
+  #stage { position: relative; }
+  iframe { display: block; border: 0; background: #fff; }
+  #log { position: fixed; right: 10px; bottom: 10px; z-index: 9; color: #e5e7eb; background: rgba(0,0,0,.72);
+         font: 12px/1.5 -apple-system, "PingFang SC", sans-serif; padding: 6px 10px; border-radius: 8px; max-width: 80vw; }
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="frame" width="393" height="852"></iframe></div>
+<div id="log">booting…</div>
+<script src="/__shot/shots.js"></script>
+<script>
+(function () {
+  'use strict';
+  var logEl = document.getElementById('log');
+  function log(m) { logEl.textContent = m; window.__progress = m; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var BASE = location.origin;
+  var SCALE = 2;
+  var cache = {};
+
+  function dataUrl(url, base) {
+    var abs;
+    try { abs = new URL(url, base).href; } catch (_) { return Promise.resolve(null); }
+    if (abs.indexOf('data:') === 0) return Promise.resolve(abs);
+    if (cache[abs]) return cache[abs];
+    cache[abs] = fetch(abs).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + abs);
+      return r.blob();
+    }).then(function (b) {
+      return new Promise(function (res, rej) {
+        var fr = new FileReader();
+        fr.onload = function () { res(fr.result); };
+        fr.onerror = function () { rej(new Error('read fail ' + abs)); };
+        fr.readAsDataURL(b);
+      });
+    });
+    return cache[abs];
+  }
+
+  async function inlineCss(css, base) {
+    var re = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+    var m, urls = {};
+    while ((m = re.exec(css))) {
+      var u = m[2];
+      if (u && u.indexOf('data:') !== 0 && u.charAt(0) !== '#') urls[u] = 1;
+    }
+    var map = {};
+    for (var u in urls) {
+      try { var d = await dataUrl(u, base); if (d) map[u] = d; }
+      catch (e) { console.warn('inline css url failed: ' + u + ' — ' + e.message); }
+    }
+    return css.replace(re, function (all, q, u) {
+      return map[u] ? 'url("' + map[u] + '")' : all;
+    });
+  }
+
+  async function prepareClone(cloneDoc, baseUri) {
+    var links = Array.prototype.slice.call(cloneDoc.querySelectorAll('link[rel="stylesheet"]'));
+    for (var i = 0; i < links.length; i++) {
+      var l = links[i];
+      var href = l.getAttribute('href');
+      if (!href) { l.parentNode.removeChild(l); continue; }
+      var abs = new URL(href, baseUri).href;
+      try {
+        var css = await (await fetch(abs)).text();
+        css = await inlineCss(css, abs);
+        var st = (cloneDoc.ownerDocument || document).createElement('style');
+        st.textContent = css;
+        l.parentNode.replaceChild(st, l);
+      } catch (e) { console.warn('css inline failed: ' + abs + ' — ' + e.message); l.parentNode.removeChild(l); }
+    }
+
+    var styles = Array.prototype.slice.call(cloneDoc.querySelectorAll('style'));
+    for (var j = 0; j < styles.length; j++) {
+      if (styles[j].textContent.indexOf('url(') >= 0) {
+        styles[j].textContent = await inlineCss(styles[j].textContent, baseUri);
+      }
+    }
+
+    var styled = Array.prototype.slice.call(cloneDoc.querySelectorAll('[style]'));
+    for (var k = 0; k < styled.length; k++) {
+      var v = styled[k].getAttribute('style');
+      if (v && v.indexOf('url(') >= 0) styled[k].setAttribute('style', await inlineCss(v, baseUri));
+    }
+
+    var imgs = Array.prototype.slice.call(cloneDoc.querySelectorAll('img'));
+    for (var n = 0; n < imgs.length; n++) {
+      var src = imgs[n].getAttribute('src');
+      if (!src) continue;
+      try { var du = await dataUrl(src, baseUri); if (du) imgs[n].setAttribute('src', du); }
+      catch (e) { console.warn('img inline failed: ' + src + ' — ' + e.message); }
+    }
+
+    // 统一 viewport：float_menu 的 maximum-scale/user-scalable 会让 SVG 文档按 0.5 缩放渲染
+    // 去掉 backdrop-filter：WebKit 在 SVG 文档里会给这类元素建合成层，after 到栅格图时丢掉 viewBox 缩放（整页只画左上 1/4）
+    var fixStyle = (cloneDoc.ownerDocument || document).createElement('style');
+    fixStyle.textContent = '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
+      'html{zoom:' + SCALE + '}html,body{overflow:visible!important}*,*::before,*::after{animation:none!important;transition:none!important}';
+    (cloneDoc.querySelector('head') || cloneDoc).appendChild(fixStyle);
+
+    cloneDoc.querySelectorAll('meta[name="viewport"]').forEach(function (m) {
+      m.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+    });
+
+    cloneDoc.querySelectorAll('script, noscript, link[rel="icon"]').forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+
+  function audit(win, doc, shot) {
+    var info = {
+      name: shot.name, page: shot.page, w: shot.w, h: shot.h,
+      title: doc.title,
+      scrollH: Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0),
+      hiddenCount: 0, hiddenSamples: [], blocks: {}
+    };
+    var all = doc.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BR' || tag === 'PATH' || tag === 'RECT' ||
+          tag === 'CIRCLE' || tag === 'LINE' || tag === 'POLYGON' || tag === 'DEFS' || tag === 'LINEARGRADIENT' ||
+          tag === 'STOP' || tag === 'G') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      var cs = win.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (parseFloat(cs.opacity) < 0.05) {
+        info.hiddenCount++;
+        if (info.hiddenSamples.length < 8) {
+          info.hiddenSamples.push(tag.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ').join('.') : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        }
+      }
+    }
+    var wanted = shot.blocks || [];
+    wanted.forEach(function (sel) {
+      var node = doc.querySelector(sel);
+      if (!node) { info.blocks[sel] = null; return; }
+      var b = node.getBoundingClientRect();
+      info.blocks[sel] = [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)];
+    });
+    return info;
+  }
+
+  // 把入场动画烘成内联样式：此环境不推进动画帧，直接读 @keyframes 的末帧写进 inline
+  function collectKeyframes(doc) {
+    var map = {}, sheets = doc.styleSheets || [];
+    function walk(rules) {
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        try {
+          if (r.name && r.cssRules) map[r.name] = r;
+          else if (r.cssRules) walk(r.cssRules);
+        } catch (e) {}
+      }
+    }
+    for (var s = 0; s < sheets.length; s++) { try { walk(sheets[s].cssRules); } catch (e) {} }
+    return map;
+  }
+  function lastKeyframe(rule) {
+    var best = null, bestOff = -1;
+    for (var i = 0; i < rule.cssRules.length; i++) {
+      var k = rule.cssRules[i];
+      var t = String(k.keyText).trim();
+      var off = t === 'to' ? 100 : t === 'from' ? 0 : parseFloat(t);
+      if (!isNaN(off) && off >= bestOff) { bestOff = off; best = k; }
+    }
+    return best;
+  }
+  async function bakeMotion(win, doc) {
+    var km = collectKeyframes(doc);
+    var els = doc.querySelectorAll('*');
+    var n = 0;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], cs;
+      try { cs = win.getComputedStyle(el); } catch (e) { continue; }
+      var names = (cs.animationName || 'none');
+      if (!names || names === 'none') continue;
+      var list = names.split(',');
+      for (var j = 0; j < list.length; j++) {
+        var rule = km[list[j].trim()];
+        if (!rule) continue;
+        var kf = lastKeyframe(rule);
+        if (!kf) continue;
+        var st = kf.style;
+        for (var p = 0; p < st.length; p++) {
+          el.style.setProperty(st[p], st.getPropertyValue(st[p]));
+        }
+        n++;
+      }
+    }
+    var style = (doc.head || doc.documentElement).appendChild(doc.createElement('style'));
+    style.id = '__bake';
+    style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+    var imgs = doc.querySelectorAll('img');
+    for (var k = 0; k < imgs.length; k++) {
+      var r = imgs[k].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        imgs[k].style.setProperty('width', Math.round(r.width * 100) / 100 + 'px');
+        imgs[k].style.setProperty('height', Math.round(r.height * 100) / 100 + 'px');
+      }
+    }
+    await sleep(60);
+    return n;
+  }
+
+  async function runShot(shot) {
+    var old = document.getElementById('frame');
+    var frame = document.createElement('iframe');
+    frame.id = 'frame';
+    frame.width = shot.w;
+    frame.height = shot.h;
+    frame.style.width = shot.w + 'px';
+    frame.style.height = shot.h + 'px';
+    frame.style.background = shot.bg || '#fff';
+    old.parentNode.replaceChild(frame, old);
+
+    var html = await (await fetch(BASE + '/' + shot.page)).text();
+    var patch = '<base href="' + BASE + '/" />' +
+      '<script>window.setTimeout=function(){return 0;};window.setInterval=function(){return 0;};' +
+      'window.requestAnimationFrame=function(){return 0;};window.cancelAnimationFrame=function(){};<\/script>';
+    html = html.replace(/<head([^>]*)>/i, '<head$1>' + patch);
+
+    await new Promise(function (resolve) {
+      var done = false;
+      frame.addEventListener('load', function () { if (!done) { done = true; resolve(); } });
+      frame.srcdoc = html;
+      setTimeout(function () { if (!done) { done = true; resolve(); } }, 8000);
+    });
+
+    var win = frame.contentWindow;
+    var doc = win.document;
+    try { await doc.fonts.ready; } catch (e) {}
+    var imgs = Array.prototype.slice.call(doc.images);
+    await Promise.race([
+      Promise.all(imgs.map(function (im) { return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; }); })),
+      sleep(3000)
+    ]);
+    await sleep(60);
+
+    if (shot.setup) await shot.setup(win, doc);
+    await sleep(shot.wait || 260);
+
+    if (shot.autoHeight) {
+      var hh = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      hh = Math.max(200, Math.min(shot.maxHeight || 4000, hh));
+      frame.height = hh;
+      frame.style.height = hh + 'px';
+      shot.h = hh;
+      await sleep(120);
+    }
+
+    if (shot.fit) {
+      var fel = doc.querySelector(shot.fit.sel);
+      if (fel) {
+        var frect = fel.getBoundingClientRect();
+        var fh = shot.fit.mode === 'scroll' ? (frect.top + fel.scrollHeight) : frect.bottom;
+        fh = Math.ceil(fh + (shot.fit.pad || 0));
+        fh = Math.max(200, Math.min(shot.maxHeight || 4000, fh));
+        frame.height = fh;
+        frame.style.height = fh + 'px';
+        shot.h = fh;
+        await sleep(150);
+      }
+    }
+
+    shot.baked = await bakeMotion(win, doc); (window.__bakeLog = window.__bakeLog || []).push([shot.name, shot.baked]);
+
+    var auditInfo = audit(win, doc, shot);
+
+    if (window.__probeName === shot.name) {
+      var nb = doc.querySelector('.bottom-nav');
+      var pinfo = { nb: nb ? nb.outerHTML.length : -1, kids: [] };
+      if (nb) {
+        var ncs = win.getComputedStyle(nb);
+        var nr = nb.getBoundingClientRect();
+        pinfo.nbStyle = { display: ncs.display, opacity: ncs.opacity, overflow: ncs.overflow,
+          rect: [nr.x, nr.y, nr.width, nr.height], bg: ncs.backgroundColor, z: ncs.zIndex,
+          pos: ncs.position, bf: ncs.backdropFilter || ncs.webkitBackdropFilter };
+        for (var i2 = 0; i2 < nb.children.length; i2++) {
+          var ch = nb.children[i2], ccs = win.getComputedStyle(ch), cr = ch.getBoundingClientRect();
+          var hit = doc.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2);
+          pinfo.kids.push({ tag: ch.tagName, id: ch.id, rect: [cr.x, cr.y, cr.width, cr.height],
+            display: ccs.display, opacity: ccs.opacity, color: ccs.color, vis: ccs.visibility,
+            hit: hit ? (hit.tagName + '#' + hit.id + '.' + String(hit.className).slice(0, 40)) : null });
+        }
+      }
+      var hid = [];
+      var all = doc.querySelectorAll('.nav-btn, .nav-btn *');
+      for (var k2 = 0; k2 < all.length && k2 < 12; k2++) {
+        var q = win.getComputedStyle(all[k2]);
+        hid.push([all[k2].tagName, q.display, q.opacity, q.color, q.visibility]);
+      }
+      pinfo.navBtns = hid;
+      window.__probe = pinfo;
+    }
+
+    var cloneDoc = doc.documentElement.cloneNode(true);
+    // 克隆出的文档换个壳：非 HTML 文档的 clone 自带 ownerDocument，可直接 serialize
+    await prepareClone(cloneDoc, doc.baseURI);
+
+    var xhtml = new win.XMLSerializer().serializeToString(cloneDoc);
+    var W = shot.w * SCALE, H = shot.h * SCALE;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xhtml + '</foreignObject></svg>';
+
+    // 必须用 data: URL：blob: URL 的 SVG 会让 canvas 变 tainted（toBlob/getImageData 抛 SecurityError）
+    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    var img = new Image();
+    await new Promise(function (res, rej) {
+      img.onload = res;
+      img.onerror = function () { rej(new Error('svg image load failed (' + svg.length + ' chars)')); };
+      img.src = url;
+    });
+
+    window.__dbg = window.__dbg || [];
+    window.__dbg.push({ name: shot.name, shotW: shot.w, shotH: shot.h, W: W, H: H,
+      natural: img.naturalWidth + 'x' + img.naturalHeight, imgW: img.width, imgH: img.height,
+      svgLen: svg.length, svgHead: svg.slice(0, 120) });
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = shot.bg || '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+
+    var png = await new Promise(function (res) { canvas.toBlob(res, 'image/png'); });
+    if (!png) throw new Error('toBlob returned null');
+    var buf = await png.arrayBuffer();
+    var saveRes = await fetch(BASE + '/__save?name=' + encodeURIComponent(shot.name + '.png'), {
+      method: 'POST', headers: { 'Content-Type': 'image/png' }, body: buf
+    });
+    if (!saveRes.ok) throw new Error('save failed ' + saveRes.status);
+
+    auditInfo.pngBytes = buf.byteLength;
+    auditInfo.pngW = W;
+    auditInfo.pngH = H;
+    return auditInfo;
+  }
+
+  async function main() {
+    window.__runId = String(Date.now());
+    window.__done = false;
+    window.__manifest = { generatedAt: new Date().toISOString(), shots: [] };
+    var only = (new URLSearchParams(location.search).get('only') || '');
+    window.__probeName = (new URLSearchParams(location.search).get('probe') || '');
+    var hadd = +((new URLSearchParams(location.search).get('hadd')) || 0);
+    var list = (window.SHOTS || []).filter(function (s2) { return !only || s2.name.indexOf(only) === 0; });
+    list.forEach(function (s3) { s3.h = s3.h + hadd; });
+    for (var i = 0; i < list.length; i++) {
+      var sh = list[i];
+      log('[' + (i + 1) + '/' + list.length + '] ' + sh.name + ' …');
+      try {
+        var info = await runShot(sh);
+        window.__manifest.shots.push(info);
+        log('[' + (i + 1) + '/' + list.length + '] ' + sh.name + ' ok ' + Math.round(info.pngBytes / 1024) + 'KB');
+      } catch (e) {
+        console.error('shot failed: ' + sh.name, e);
+        window.__manifest.shots.push({ name: sh.name, error: String((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message + ' | ' : '') + (e && e.stack || e)) });
+        log('[' + (i + 1) + '/' + list.length + '] ' + sh.name + ' FAILED: ' + (e && e.message));
+      }
+      // 让出主线程
+      await sleep(40);
+    }
+    try {
+      await fetch(BASE + '/__save?name=' + (only ? 'manifest-partial.json' : 'manifest.json'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(window.__manifest, null, 2)
+      });
+    } catch (e) {}
+    window.__done = true;
+    log('done: ' + window.__manifest.shots.length + ' shots');
+  }
+
+  window.addEventListener('error', function (ev) {
+    console.error('runner error', ev.message);
+  });
+
+  main().catch(function (e) {
+    console.error(e);
+    log('runner failed: ' + (e && e.message));
+    window.__done = true;
+  });
+})();
+</script>
+</body>
+</html>

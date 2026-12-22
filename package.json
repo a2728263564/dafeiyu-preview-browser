@@ -1,0 +1,14 @@
+{
+  "name": "dafeiyu-preview-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local preview browser + screenshot pipeline for reverse-engineered Android WebView pages (Dafeiyu 1.02.95)",
+  "main": "tools/serve-assets.js",
+  "scripts": {
+    "start": "node tools/serve-assets.js 8899",
+    "demo": "ASSETS_DIR=demo node tools/serve-assets.js 8899",
+    "shots": "open http://127.0.0.1:8899/__shot/shot.html",
+    "index": "DSH_PYTHON_SHARED=1 python3 tools/ui-shot-index.py"
+  },
+  "engines": { "node": ">=18" }
+}

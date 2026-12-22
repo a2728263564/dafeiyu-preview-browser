@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>notice</title>
+<style>body{margin:0;padding:24px;font:14px/1.7 -apple-system,"PingFang SC",sans-serif;background:#0f131b;color:#e5e7eb}</style>
+</head>
+<body>
+<p>这是 demo 里的二级页。点下面的按钮走 <code>history.back()</code> 回到 index。</p>
+<button onclick="window.NoticeHost.close()">NoticeHost.close()</button>
+<script>
+// 桥桩给 NoticeHost 提供了兜底 close；真实页面里它由 Android 注入
+function invokeNative(m) { if (window.NoticeHost && window.NoticeHost[m]) window.NoticeHost[m](); }
+</script>
+</body>
+</html>
