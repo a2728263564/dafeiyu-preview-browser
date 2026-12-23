@@ -285,6 +285,25 @@
             else toast('原生行为：' + name + '.' + k);
             return;
           }
+          // 权限说明页：只保留 Root 链路——授权动作在演示里直接落到「已授权」
+          if (name === 'PermissionHost' && k === 'grantPrivilege') {
+            var pv = document.getElementById('privilegeValue');
+            if (pv) pv.textContent = 'Root 已授权 · uinput 独立触点';
+            var pb = document.getElementById('grantPrivilegeBtn');
+            if (pb) pb.hidden = true;
+            toast('Root 已授权：su → libroot_daemon.so → /dev/uinput（演示）');
+            log.push(['grantPrivilege', 'root']);
+            return;
+          }
+          if (name === 'PermissionHost' && k === 'grantOverlay') {
+            var ov = document.getElementById('overlayValue');
+            if (ov) ov.textContent = '已授权 · 悬浮窗可用';
+            var ob = document.getElementById('grantOverlayBtn');
+            if (ob) ob.hidden = true;
+            toast('悬浮窗已授权（演示）');
+            log.push(['grantOverlay', 'overlay']);
+            return;
+          }
           if (k === 'grantPrivilege' || k === 'grantOverlay' || k === 'showKeyboard' || k === 'submit' ||
               k === 'selectModel' || k === 'importModel' || k === 'deleteModel' || k === 'checkUpdate' || k === 'install') {
             toast('原生行为：' + name + '.' + k + '（浏览器预览不下发）');
@@ -468,7 +487,7 @@
         DeviceInfoDialog.render(JSON.stringify({ androidVersion: 'Android 15 (API 35)',
           deviceName: 'Xiaomi 15 Pro', deviceExtra: '骁龙 8 Elite · 12 GB RAM · 2K 直屏 · 120 Hz', appVersion: '1.02.95' }));
       } else if (file === 'dialog_permission.html' && window.PermissionDialog) {
-        PermissionDialog.render(JSON.stringify({ privilegeValue: 'Root 已授权', overlayValue: '已授权 · 悬浮窗可用',
+        PermissionDialog.render(JSON.stringify({ privilegeValue: 'Root 已授权 · uinput 独立触点', overlayValue: '已授权 · 悬浮窗可用',
           canGrantPrivilege: true, canGrantOverlay: true }));
       } else if (file === 'dialog_import_model.html' && window.ImportModelDialog) {
         ImportModelDialog.render(JSON.stringify({ displayName: '大肥鱼 v3 · 人形自瞄', inputSize: '640',

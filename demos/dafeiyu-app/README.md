@@ -21,7 +21,7 @@ App 里 12 个真实的 WebView 页面，加上一层桥桩，在桌面浏览器
 | `main_ui.html` | 主页：启动页、公益广告、主页 / DeepSeek / 设置 三页签、状态卡、模型信息、启动按钮 |
 | `theme_settings.html` | 主题设置：默认淡蓝 / 大肥鱼 壁纸、自定义图片、遮盖强度滑杆、启动页 / 公益广告 / 公告 / 主页语音 四个开关 |
 | `float_menu.html` | 悬浮菜单：自瞄 / 扳机 / 模型 / 系统 四页签，开关、滑杆、分段选择、自动调参进度条 |
-| `dialog_permission.html` | 权限说明（root / 悬浮窗） |
+| `dialog_permission.html` | 权限说明（只保留 Root：su → libroot_daemon.so → /dev/uinput；+ 悬浮窗） |
 | `dialog_model_picker.html` | 选择模型 |
 | `dialog_import_model.html` | 导入模型 |
 | `dialog_update.html` | 发现新版本 |
@@ -45,7 +45,7 @@ App 的二级页面不是 JS 路由，而是 `onclick="invokeNative('openThemeSe
 | 原生方法 | 浏览器行为 |
 | --- | --- |
 | `openThemeSettings` | 跳到 `theme_settings.html` |
-| `openPermissionHelp` / `openNotice` / `openChangelog` / `openManual` / `openDeviceInfo` / `showModelPicker` / `checkUpdate` | 跳到对应 `dialog_*.html` |
+| `openPermissionHelp` / `openNotice` / `openChangelog` / `openManual` / `openDeviceInfo` / `showModelPicker` / `checkUpdate` | 跳到对应 `dialog_*.html`；权限页只有「授权 Root」，点了把权限模式写成「Root 已授权 · uinput 独立触点」（演示，不下发原生） |
 | `onHomeShown` | 播 `voice_welcome.mp3`（受主题页「主页语音」开关控制；被自动播放策略拦下时右上角胶囊变成「▶ 点一下播语音」） |
 | `openSettings` / `exportConfig` / `importConfig` / `toggleAimbot` / `deepseekClearChat` / `exitApp` / `openTelegram` | 原生专属，页内 toast 说明，不假装成功 |
 | `ThemeHost` | 壁纸 / 遮盖强度 / 四个开关存 `localStorage`（键 `__bridge_theme`），`pickCustom` 用 `<input type=file>` 选本地图片 |

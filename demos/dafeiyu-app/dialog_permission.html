@@ -114,13 +114,13 @@
         <button class="close-btn" type="button" onclick="closeDialog()">×</button>
     </div>
     <div class="content">
-        <p class="intro">项目运行需要触摸注入权限与悬浮窗权限。</p>
+        <p class="intro">项目运行需要 Root 触摸注入权限与悬浮窗权限。</p>
 
         <div class="card">
             <div class="label">权限模式</div>
             <div id="privilegeValue" class="value">-</div>
-            <div class="desc">Root 可直接使用；无 Root 时使用 Shizuku 触摸注入链路。</div>
-            <button id="grantPrivilegeBtn" class="btn btn-primary" type="button" onclick="grantPrivilege()">授权 Shizuku</button>
+            <div class="desc">Root 可直接使用：su 拉起 libroot_daemon.so，经 /dev/uinput 注入独立触点。</div>
+            <button id="grantPrivilegeBtn" class="btn btn-primary" type="button" onclick="grantPrivilege()">授权 Root</button>
         </div>
 
         <div class="card">

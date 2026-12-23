@@ -296,7 +296,7 @@
       blocks: ['.dialog'],
       setup: function (win, doc) {
         win.PermissionDialog.render(JSON.stringify({
-          privilegeValue: 'Root 已授权',
+          privilegeValue: 'Root 已授权 · uinput 独立触点',
           overlayValue: '已授权 · 悬浮窗可用',
           canGrantPrivilege: true,
           canGrantOverlay: true
