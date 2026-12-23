@@ -5,3 +5,6 @@
 *.apk binary
 *.tflite binary
 *.so binary
+*.onnx binary
+*.ncnn.bin binary
+*.ncnn.param text

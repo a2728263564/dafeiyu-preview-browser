@@ -77,3 +77,26 @@ classes       { 索引: 标签 }，head / body / friendly / item / infrared / ra
 
 这些文件是 APK `assets/` 的原样拷贝，属于被分析的 App 资产，**不在本仓库 MIT 许可覆盖范围内**；
 上传目的是配合 [`../algorithms/`](../algorithms/README.md) 与 [`../root/`](../root/README.md) 做逆向分析记录。
+
+---
+
+## 其他游戏 / 其他工程的模型（`models/visiondetector/`）
+
+除大肥鱼 `assets/` 的 11 个 TFLite 外，工程里还有一批给 `VisionDetector-CoGo` 用的
+ONNX / ncnn 模型（姿态与检测），一并收在这里，原样拷贝、未做修改。
+
+| 文件 | 大小 (MiB) | 格式 | 用途 |
+| --- | ---: | --- | --- |
+| `yolo11n.onnx` | 10.42 | ONNX | YOLO11n 目标检测 |
+| `v5lite-s.onnx` | 6.30 | ONNX | YOLOv5-Lite-s 目标检测（轻量） |
+| `yolo11n-pose.onnx` | 11.26 | ONNX | YOLO11n 姿态（关键点） |
+| `yolo26n-pose.ncnn.bin` | 11.32 | ncnn 权重 | YOLO26n 姿态，ncnn 后端 |
+| `yolo26n-pose.ncnn.param` | 0.03 | ncnn 结构 | 同上，网络结构定义 |
+
+合计 **5 个文件、39.33 MiB**。加上 `models/` 根目录的 11 个 TFLite（109.80 MiB），
+仓库内模型总量为 **16 个文件、149.13 MiB**。
+
+全部单文件均小于 GitHub 100 MB 上限，仍走普通 git，未启用 Git LFS。
+
+`yolo26n-pose.ncnn.param` 与工作区根目录的 `ncnn_pose.param` 内容一致（sha256 相同），
+这里保留工程内文件名。
