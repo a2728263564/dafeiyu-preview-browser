@@ -4,16 +4,20 @@
 这份文档只讲**注入通道本身**：事件怎么落到触摸屏、手指 slot 怎么管、坐标怎么换算、和玩家手指怎么共存。
 目标选择与运动学在 [`../aim-assist/`](../aim-assist/README.md)。
 
-被分析的应用（`com.yolotouchhelp.aimbot` 1.02.95）里有三套后端，`TouchInjector` 是统一门面，按可用性选一个：
+**本仓库只保留 root 方案**（`android-yolo-aim/` 工程里也只有这一条注入链路）：
 
-| 后端 | 类 | 身份 | 注入落点 |
-| --- | --- | --- | --- |
-| root daemon | `RootInjectorClient` | `su` 拉起的独立进程 | `libroot_daemon.so` 打开 `/dev/uinput`，写 `EV_ABS` |
-| Shizuku 远端 | `ShizukuInjectorClient` | shell（uid 2000） | `IRemoteInjector` 用户服务（app_process）打开 input 设备写事件 |
-| 进程内直写 | `UinputInjector` | 本应用 | 直接 `open("/dev/uinput")`，需设备节点可写 |
+| # | 方案 | 类 | 身份 | 注入落点 |
+| --- | --- | --- | --- | --- |
+| 1 | root daemon（主路） | `RootInjectorClient` | `su` 拉起的独立进程（uid 0） | `libroot_daemon.so` 打开 `/dev/uinput`，写 `EV_ABS` 独立触点 |
+| 2 | 内核驱动（第二方案） | `kernel_touch` JNI → `/dev/aim_touch` | 内核模块 | `input_handle_event()` 直接注入，不经 uinput |
 
-另有第四种「不经输入子系统」的方案：内核驱动 [`../../root/kernel/aim_touch.c`](../../root/kernel/aim_touch.c)，
-从 `/proc` 里挂一个 ioctl 接口直接投递输入事件，见 [`../../root/README.md`](../../root/README.md)。
+被分析 APK 里还有两条**不采用**的路径，只在 smali 里留档、不进方案：
+`ShizukuInjectorClient`（Shizuku 用户服务）与 `UinputInjector`（进程内直写 `/dev/uinput`）——
+前者要 Shizuku 服务、依赖 SELinux 放行 shell 写 input 节点，后者要求 `/dev/uinput` 对 App 可写，两者在真机上都不可靠。
+`TouchInjector`（Shizuku 反射 `IInputManager.injectInputEvent`）同样是包里没接通的死代码。
+
+内核驱动源码：[`../../root/kernel/aim_touch.c`](../../root/kernel/aim_touch.c)，
+说明见 [`../../root/README.md`](../../root/README.md)。
 
 ## 1. 不用 `input swipe` / `input tap`
 
@@ -32,7 +36,7 @@
 ## 2. root daemon 行协议（主路，已实测）
 
 `RootInjectorClient`（dump 见 [`../../root/rootclient.txt`](../../root/rootclient.txt)）与
-[`src/RootBridge.kt`](src/RootBridge.kt) 走同一套协议：
+[`RootBridge.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/RootBridge.kt) 走同一套协议：
 
 ```
 ProcessBuilder("su")                          // 交互式 shell，保持 stdin 打开
@@ -112,20 +116,16 @@ x_abs = round(x * dw / w)，y_abs = round(y * dh / h)
 `idle()` 是释放逻辑：`RELEASE_MS = 240 ms` 内没有新的 `aim()` 就 `UP`；
 持续按住时每帧调 `hold()` 发 `KEEP_ALIVE`。
 
-## 5. Shizuku 路径（免 root）
+## 5. 为什么只要 root 方案
 
-`ShizukuInjectorClient` 不跑 shell 命令，而是通过 `Shizuku.bindUserService` 绑定一个
-`IRemoteInjector` 用户服务（远端进程以 shell 身份运行），AIDL 直调：
+- **通道稳定**：root daemon 以 uid 0 打开 `/dev/uinput`，注册自己的虚拟触摸屏，写 `ABS_MT_*` 全权限，
+  不受 SELinux 对 shell / 普通 App 的限制。
+- **不抢触摸**：独立 `ABS_MT_SLOT` + 独立 `TRACKING_ID`，和玩家手指的 slot 完全分开（第 4 节）。
+- **延迟可控**：一行命令一次 `MOVE`，实测 16 ms 级更新；Shizuku 走 Binder 用户服务、`input` 命令要 fork 进程，都达不到。
+- **两条 root 路都留着**：daemon（uinput）是主路，内核驱动 `/dev/aim_touch` 是备选（不走输入子系统，反检测更好，但要编 ko）。
 
-```
-connect(cb) → 等待回调 → initRemote() → setResolution / setOrientationConfig
-  → set{Ads,Fire,Joystick,Trigger}Zone → startGeteventListener
-  → moveTo(x,y) / lift() / keepAlive() / triggerDown x y / triggerUp()
-  → findTouchDevice() / queryDeviceAbs(path, n) 用于选设备与量程
-```
-
-远端同样写 input 设备事件（`/dev/input`、`ABS_MT_*`），因此**不需要 root，取决于 SELinux 是否允许 shell
-写该节点**；`ShizukuExec.kt`（`input tap/swipe` 那条）只是同类项目里的早期写法，不在这条链路上。
+因此 `android-yolo-aim/` 工程里只实现 root：`RootBridge.kt` 只连 `libroot_daemon.so`，
+没有任何 Shizuku / `input` 命令 / 非 root 回退分支。
 
 ## 6. 陀螺仪注入通道（模式 2 的底座）
 
@@ -174,9 +174,9 @@ magic offset 0 = 0x47594f31 ('1OYG'，小端)
 
 | 文件 | 内容 |
 | --- | --- |
-| [`src/RootBridge.kt`](src/RootBridge.kt) | root daemon 客户端：协议、分辨率/量程探测、`aim/hold/idle/releaseAim`、独立触点开火、gyro 注入 |
-| [`src/GyroController.kt`](src/GyroController.kt) | 陀螺仪 shim 注入 + 共享区读写（含全部偏移） |
-| [`../aim-assist/src/TriggerController.kt`](../aim-assist/src/TriggerController.kt) | 准星落在框内时调 `triggerTap` 的决策 |
+| [`../../android-yolo-aim/app/src/main/java/com/example/yoloaim/RootBridge.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/RootBridge.kt) | root daemon 客户端：协议、分辨率/量程探测、`aim/hold/idle/releaseAim`、独立触点开火、gyro 注入 |
+| [`../../android-yolo-aim/app/src/main/java/com/example/yoloaim/GyroController.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/GyroController.kt) | 陀螺仪 shim 注入 + 共享区读写（含全部偏移） |
+| [`../../android-yolo-aim/app/src/main/java/com/example/yoloaim/TriggerController.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/TriggerController.kt) | 准星落在框内时调 `triggerTap` 的决策 |
 | [`../../root/rootclient.txt`](../../root/rootclient.txt) | APK 侧 `RootInjectorClient` 指令级 dump（命令字面量出处） |
 | [`../../root/kernel/aim_touch.c`](../../root/kernel/aim_touch.c) | 内核驱动方案（不经 uinput） |
 | [`../smali/com/yolotouchhelp/aimbot/injector/`](../smali/com/yolotouchhelp/aimbot/injector/) | 三套后端与 `TouchInjectorInterface` 的原始 smali |
@@ -187,5 +187,6 @@ magic offset 0 = 0x47594f31 ('1OYG'，小端)
 `set{Ads,Fire,Joystick,Trigger}Zone` / `isFingerIn{Ads,Fire,Joystick,Trigger}Zone` / `blockPhysicalTouch` /
 `unblockPhysicalTouch` / `liftJoystickFinger` / `startGeteventListener` / `stopGeteventListener`。
 
-这里的 `.kt` 是在 APK 行为基础上重写的可读实现（包名 `com.example.yoloaim`），按原样归档、不参与仓库构建；
-smali 才是原始产物。二者都来自被分析的 APK，不在本仓库 MIT 许可覆盖范围内。
+上面这些 `.kt` 现在都住在 [`android-yolo-aim/`](../../android-yolo-aim/README.md) 这个完整工程里（包名 `com.example.yoloaim`），
+能直接 `./gradlew assembleDebug` 出包；`algorithms/` 下只留 smali 与文档。二者都来自被分析的 APK，
+不在本仓库 MIT 许可覆盖范围内。

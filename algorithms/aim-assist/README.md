@@ -16,11 +16,11 @@ Detection[] ──► KalmanTracker.update ──► 范围/类别过滤 ──�
 [`../notes/aimcontroller_dump.txt`](../notes/aimcontroller_dump.txt)（11 个方法：`applyDragSafety`、
 `applyPrediction`、`clampToAimArea`、`computeAimPoint`、`computeSway`、`currentRecoilOffset`、
 `lockedBoxScore`、`matchLockedBox`、`reanchorAimPointer`、`selectRawTarget`、`updateLockedTarget`）。
-[`src/`](src/) 里是按这些方法重写的可读 Kotlin 实现。
+实现都在完整工程 [`android-yolo-aim/`](../../android-yolo-aim/README.md) 里：`app/src/main/java/com/example/yoloaim/`。
 
 ## 1. 选靶与锁定
 
-`lockedBoxScore`（`AimController` 精确公式，[`src/AimEngine.kt`](src/AimEngine.kt) 第 52 行）：
+`lockedBoxScore`（`AimController` 精确公式，[`AimEngine.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/AimEngine.kt) 的 `lockedBoxScore`）：
 
 ```
 inter       = max(0, min(a.right,b.right) - max(a.left,b.left)) * max(0, min(a.bottom,b.bottom) - max(a.top,b.top))
@@ -132,7 +132,7 @@ pitch = errY * gyroDegPerPx * gyroGain * dt
 
 `triggerReactionSpeed` 用于按反应速度缩放判定窗口，`triggerShowArea` 只在 HUD 上画框、不参与逻辑。
 
-## 7. 参数表（`src/AimConfig.kt` 默认值）
+## 7. 参数表（[`AimConfig.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/AimConfig.kt) 默认值）
 
 | 组 | 参数 | 默认 | 说明 |
 | --- | --- | ---: | --- |
@@ -179,13 +179,13 @@ pitch = errY * gyroDegPerPx * gyroGain * dt
 
 | 文件 | 内容 |
 | --- | --- |
-| [`src/AimEngine.kt`](src/AimEngine.kt) | 选靶/锁定/瞄准点/PID/贝塞尔/陀螺仪 全部核心公式 |
-| [`src/AimConfig.kt`](src/AimConfig.kt) | 全部参数与默认值（分区 `Zone` 也在这里） |
-| [`src/KalmanTracker.kt`](src/KalmanTracker.kt) | 4 状态卡尔曼 + IoU 匹配 + 漏帧容忍 |
-| [`src/BezierMover.kt`](src/BezierMover.kt) | smoothstep 增量推进 |
-| [`src/TriggerController.kt`](src/TriggerController.kt) | 开火判定与独立触点调用 |
-| [`src/AutoTuner.kt`](src/AutoTuner.kt) | 网格搜索调参 |
-| [`src/DeltaClasses.kt`](src/DeltaClasses.kt) | 类别表 / 敌人掩码 / `isEnemy` |
+| [`AimEngine.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/AimEngine.kt) | 选靶/锁定/瞄准点/PID/贝塞尔/陀螺仪 全部核心公式 |
+| [`AimConfig.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/AimConfig.kt) | 全部参数与默认值（分区 `Zone` 也在这里） |
+| [`KalmanTracker.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/KalmanTracker.kt) | 4 状态卡尔曼 + IoU 匹配 + 漏帧容忍 |
+| [`BezierMover.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/BezierMover.kt) | smoothstep 增量推进 |
+| [`TriggerController.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/TriggerController.kt) | 开火判定与独立触点调用 |
+| [`AutoTuner.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/AutoTuner.kt) | 网格搜索调参 |
+| [`DeltaClasses.kt`](../../android-yolo-aim/app/src/main/java/com/example/yoloaim/DeltaClasses.kt) | 类别表 / 敌人掩码 / `isEnemy` |
 | [`../notes/aimcontroller_dump.txt`](../notes/aimcontroller_dump.txt) | APK `AimController` 11 个方法的指令级 dump |
 | [`../notes/kalman_bezier.txt`](../notes/kalman_bezier.txt) | `KalmanObjectTracker` / `BezierMover` dump |
 | [`../notes/gyro_uinput.txt`](../notes/gyro_uinput.txt) | `GyroController` / `UinputInjector` dump |

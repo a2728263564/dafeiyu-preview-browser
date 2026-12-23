@@ -22,6 +22,7 @@ class AimEngine {
     private var lockedTrackId = -1
     private var lockedRect: RectF? = null
     private var lostFrames = 0
+    private var lastTarget: Detection? = null
     private var deadFrames = 0
     private var integralX = 0f
     private var integralY = 0f
@@ -29,10 +30,9 @@ class AimEngine {
     private var prevErrY = 0f
     private var lastStepT = 0L
     private var recoilOffset = 0f
-    private var lastPointerX = 0f
-    private var lastPointerY = 0f
     private var smoothYaw = 0f
     private var smoothPitch = 0f
+    private var lastGyroTry = 0L
     private var bezierStart = Pair(0f, 0f)
     private var bezierEnd = Pair(0f, 0f)
     private val bezierMover = BezierMover()
@@ -42,8 +42,10 @@ class AimEngine {
 
     fun reset() {
         tracking = false; lockedTrackId = -1; lockedRect = null; lostFrames = 0; deadFrames = 0
+        lastTarget = null
         integralX = 0f; integralY = 0f; prevErrX = 0f; prevErrY = 0f
         sx = 0f; sy = 0f; recoilOffset = 0f; smoothYaw = 0f; smoothPitch = 0f
+        lastStepT = 0L
         bezierMover.cancel()
         tracker.reset()
     }
@@ -81,7 +83,7 @@ class AimEngine {
     /** 大肥鱼 selectRawTarget：trackId 优先 → matchLockedBox → 最近距离 */
     fun selectRawTarget(dets: List<Detection>, cx: Float, cy: Float): Detection? {
         if (lockedTrackId >= 0) {
-            val byId = dets.firstOrNull { it.cls == (lockedTrackId shr 16) && (it.cx.toInt() and 0xFFFF) == (lockedTrackId and 0xFFFF) }
+            val byId = dets.firstOrNull { it.trackId == lockedTrackId }
             if (byId != null) return byId
         }
         lockedRect?.let { lock ->
@@ -100,9 +102,10 @@ class AimEngine {
         return best
     }
 
-    /** 先 Kalman 平滑预测，再按大肥鱼锁框逻辑选目标 */
-    fun pick(raw: List<Detection>, w: Int, h: Int): Detection? {
-        val dets = tracker.update(raw)
+    /** 先 Kalman 平滑预测，再按大肥鱼锁框逻辑选目标（track 与 pick 分开，HUD 用同一份轨迹结果） */
+    fun track(raw: List<Detection>): List<Detection> = tracker.update(raw)
+
+    fun pick(dets: List<Detection>, w: Int, h: Int): Detection? {
         val cx = w / 2f
         val cy = h / 2f
         val radius = AimConfig.range.toFloat()
@@ -112,13 +115,18 @@ class AimEngine {
             val p = cand.filter { it.cls == AimConfig.priorityClass }
             if (p.isNotEmpty()) p else cand
         } else cand
-        val sel = selectRawTarget(prioritized, cx, cy) ?: run {
-            if (lostFrames < AimConfig.targetLostTolerance) { lostFrames++; return null }
-            lockedTrackId = -1; lockedRect = null
+        val sel = selectRawTarget(prioritized, cx, cy)
+        if (sel == null) {
+            // targetLostTolerance：丢帧期间继续沿用上一帧目标，超过容忍帧数才真正清锁
+            lostFrames++
+            val keep = lastTarget
+            if (keep != null && lostFrames <= AimConfig.targetLostTolerance) return keep
+            lockedTrackId = -1; lockedRect = null; lastTarget = null
             return null
         }
         lostFrames = 0
-        lockedTrackId = sel.cls shl 16 or (sel.cx.toInt() and 0xFFFF)
+        lastTarget = sel
+        lockedTrackId = sel.trackId
         lockedRect = rectOf(sel)
         return sel
     }
@@ -132,6 +140,7 @@ class AimEngine {
     fun step(target: Detection?, w: Int, h: Int, screenW: Int, screenH: Int): Pair<Float, Float>? {
         if (target == null) {
             tracking = false; sx = 0f; sy = 0f; deadFrames = 0
+            recoilOffset = 0f
             bezierMover.cancel()
             RootBridge.releaseAim()
             return null
@@ -150,7 +159,10 @@ class AimEngine {
         if (dist < AimConfig.convergeThresh) {
             deadFrames++
             if (deadFrames >= AimConfig.deadzoneHoldFrames) {
-                if (AimConfig.recoilEnabled) recoilOffset += AimConfig.recoilStrength
+                // 后坐力补偿：连续命中时累加，但设上限，避免瞄准点被推到目标框外
+                if (AimConfig.recoilEnabled)
+                    recoilOffset = (recoilOffset + AimConfig.recoilStrength)
+                        .coerceIn(-AimConfig.range.toFloat(), AimConfig.range.toFloat())
                 return null
             }
         } else deadFrames = 0
@@ -158,6 +170,9 @@ class AimEngine {
         val now = SystemClock.uptimeMillis()
         val dt = if (lastStepT == 0L) 16f else (now - lastStepT).toFloat().coerceIn(4f, 100f)
         lastStepT = now
+        // 离开死区后按时间衰减后坐力偏移；关掉后坐力时立即清零（旧实现只增不减，偏移永久残留）
+        recoilOffset = if (AimConfig.recoilEnabled)
+            recoilOffset * (1f - dt / 600f).coerceIn(0f, 0.5f) else 0f
 
         return when (AimConfig.aimMode) {
             1 -> stepBezier(tx, ty, screenW, screenH, now)
@@ -170,8 +185,9 @@ class AimEngine {
     private fun stepPid(errX: Float, errY: Float, dt: Float): Pair<Float, Float> {
         if (dt < AimConfig.pidSamplePeriodMs) return 0f to 0f
         val dtS = dt / 1000f
-        integralX += errX * dtS
-        integralY += errY * dtS
+        // 积分限幅：目标长时间偏离时积分项无限累积，回正时会过冲抖动
+        integralX = (integralX + errX * dtS).coerceIn(-2000f, 2000f)
+        integralY = (integralY + errY * dtS).coerceIn(-2000f, 2000f)
         val dX = (errX - prevErrX) / dtS
         val dY = (errY - prevErrY) / dtS
         prevErrX = errX; prevErrY = errY
@@ -183,35 +199,40 @@ class AimEngine {
         return clampStep(sx, sy)
     }
 
-    /** 模式 1：贝塞尔，用 BezierMover.tickRatio 增量推进 */
+    /** 模式 1：贝塞尔，把虚拟触点沿曲线推向目标（每帧同步终点以跟住移动目标） */
     private fun stepBezier(tx: Float, ty: Float, screenW: Int, screenH: Int, now: Long): Pair<Float, Float> {
+        // 当前虚拟触点：已按下时取真实注入坐标，未按下时 aim() 会把 DOWN 落在屏幕中心
+        val curX = if (RootBridge.pointerDown()) RootBridge.pointerX() else screenW / 2f
+        val curY = if (RootBridge.pointerDown()) RootBridge.pointerY() else screenH / 2f
         if (!bezierMover.active) {
-            // 从 RootBridge 真实虚拟触点起笔，避免首帧从 (0,0) 拉飞
-            lastPointerX = if (RootBridge.pointerDown()) RootBridge.pointerX() else screenW / 2f
-            lastPointerY = if (RootBridge.pointerDown()) RootBridge.pointerY() else screenH / 2f
-            bezierStart = Pair(lastPointerX, lastPointerY)
+            bezierStart = Pair(curX, curY)
             bezierEnd = Pair(tx, ty)
             bezierMover.start(AimConfig.bezierDuration.toLong())
             return 0f to 0f
         }
-        val ratio = bezierMover.tickRatio(now)
+        // 目标在动：终点每帧同步，控制点随之重算，曲线始终指向当前目标
+        bezierEnd = Pair(tx, ty)
+        bezierMover.tickRatio(now)
+        val u = bezierMover.progress().coerceIn(0f, 1f)
+        val iu = 1f - u
         val ctrlX = (bezierStart.first + bezierEnd.first) / 2f +
             AimConfig.bezierControlOffset * (bezierEnd.second - bezierStart.second)
         val ctrlY = (bezierStart.second + bezierEnd.second) / 2f -
             AimConfig.bezierControlOffset * (bezierEnd.first - bezierStart.first)
-        val u = (bezierMover.progress()).coerceIn(0f, 1f)
-        val iu = 1f - u
-        val bx = iu * iu * bezierStart.first + 2 * iu * u * ctrlX + u * u * bezierEnd.first
-        val by = iu * iu * bezierStart.second + 2 * iu * u * ctrlY + u * u * bezierEnd.second
-        val dx = (bx - lastPointerX) * ratio * AimConfig.speed
-        val dy = (by - lastPointerY) * ratio * AimConfig.speed
-        lastPointerX = bx; lastPointerY = by
-        return clampStep(dx, dy)
+        val bx = iu * iu * bezierStart.first + 2f * iu * u * ctrlX + u * u * bezierEnd.first
+        val by = iu * iu * bezierStart.second + 2f * iu * u * ctrlY + u * u * bezierEnd.second
+        // 曲线点 u 已含 smoothstep 缓动：本帧增量就是「曲线点 - 当前触点」，
+        // 旧实现再乘 tickRatio 增量等于把缓动平方，步长被压到接近 0，贝塞尔模式基本不动
+        return clampStep(bx - curX, by - curY)
     }
 
     /** 模式 2：陀螺仪，按 setAxes 轴映射与 invert/deadband/maxDegPerSec */
     private fun stepGyro(errX: Float, errY: Float, dt: Float): Pair<Float, Float> {
-        if (!gyro.ready) gyro.init()
+        if (!gyro.ready) {
+            // 初始化要走 su + daemon 命令，失败时不能每帧重试，节流到 2s 一次
+            val t = SystemClock.uptimeMillis()
+            if (t - lastGyroTry >= 2000L) { lastGyroTry = t; gyro.init() }
+        }
         if (!gyro.ready) return stepPid(errX, errY, dt)
         var yaw = (errX * AimConfig.gyroDegPerPx * AimConfig.gyroGain) * (dt / 1000f)
         var pitch = (errY * AimConfig.gyroDegPerPx * AimConfig.gyroGain) * (dt / 1000f)

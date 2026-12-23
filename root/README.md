@@ -3,13 +3,15 @@
 大肥鱼 1.02.95 里与 root 相关的全部材料：客户端 smali 的指令级 dump、两种 root 注入方案、内核驱动源码、
 root daemon 二进制，以及把 APK 改成「纯 Root 版」的补丁脚本。
 
-APK 里的注入路径一共三条，只有前两条与 root/内核相关：
+**本仓库只保留 root 注入**，两条：
 
 | # | 方案 | 入口类 | 依赖 |
 | --- | --- | --- | --- |
 | 1 | root daemon（`su` 起进程 + 行协议） | `injector/RootInjectorClient` | `su` + `libroot_daemon.so` |
 | 2 | 内核驱动触摸注入（第二方案） | `kernel_touch` JNI → `/dev/aim_touch` | 已 root 且能 `insmod aim_touch.ko` |
-| — | Shizuku（非 root，作对照） | `injector/ShizukuInjectorClient` + `service/RemoteInjectorService` | Shizuku 服务 |
+
+APK 里那条 Shizuku 路径（`ShizukuInjectorClient` + `RemoteInjectorService`）**不采用**，只在 smali 里留档；
+`patch_root_only.py` 就是把它从包里摘掉的脚本。
 
 ## 文件
 
@@ -24,8 +26,8 @@ APK 里的注入路径一共三条，只有前两条与 root/内核相关：
 | `lib/arm64-v8a/libroot_daemon.so` | 228,376 B | root daemon 二进制（APK 原样，**没有源码**） |
 
 客户端侧对应的 smali 在 [`../algorithms/smali/com/yolotouchhelp/aimbot/injector/`](../algorithms/README.md)：
-`RootInjectorClient.smali`（864 行）、`GyroController.smali`、`UinputInjector.smali`、
-`ShizukuInjectorClient.smali`，以及 `service/RemoteInjectorService.smali`（1,568 行，`IRemoteInjector$Stub` 实现）。
+`RootInjectorClient.smali`（864 行）、`GyroController.smali`。
+可直接构建的完整实现见 [`../android-yolo-aim/`](../android-yolo-aim/README.md)（`RootBridge.kt` / `GyroController.kt`，纯 Root）。
 
 ## 方案一：root daemon
 
@@ -74,13 +76,6 @@ APK 里的注入路径一共三条，只有前两条与 root/内核相关：
 4. **ko 分发**：编好的 `aim_touch.ko` 要推到 `/data/local/tmp/aim_touch.ko` 或放进 assets，由 root `insmod` 加载。
 
 另：`aim_touch.c` 源自 FrostboundCicada/FpsAimAssistant 的 `touch_driver.c`（GPL），见 `kernel/README.md`。
-
-## 方案三对照：Shizuku（非 root）
-
-`ShizukuInjectorClient` 走 Shizuku 的 Binder（`service/RemoteInjectorService` 继承 `IRemoteInjector$Stub`），
-需要 `moe.shizuku.manager.permission.API_V23` 权限、清单里挂 `rikka.shizuku.ShizukuProvider`（authorities
-`com.dafeiyu.shizuku`）和 `moe.shizuku.client.V3_SUPPORT = true`。这条路径依赖 Shizuku 服务，不需要 root，
-但 `patch_root_only.py` 会把它整体摘掉。
 
 ## `patch_root_only.py` 做了什么
 

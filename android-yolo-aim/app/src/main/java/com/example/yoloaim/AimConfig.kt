@@ -255,17 +255,37 @@ object AimConfig {
             .putString("areas", formatAreas(areas)).putInt("ver", V).apply()
     }
 
+    /** 分区持久化：颜色也要存，否则重启后 parseAreas 取默认 0 → 分区描边变纯黑、HUD 上看不见 */
     private fun formatAreas(list: List<Zone>) =
-        list.joinToString(";") { "${it.left},${it.top},${it.right},${it.bottom},${it.name}" }
+        list.joinToString(";") { "${it.left},${it.top},${it.right},${it.bottom},${it.name},${it.color}" }
 
     private fun parseAreas(s: String?): ArrayList<Zone> {
         if (s.isNullOrBlank()) return ArrayList()
         val out = ArrayList<Zone>()
         for (p in s.split(';')) {
             val a = p.split(',')
-            if (a.size >= 5) out.add(Zone(a[0].toIntOrNull() ?: 0, a[1].toIntOrNull() ?: 0,
-                a[2].toIntOrNull() ?: 0, a[3].toIntOrNull() ?: 0, a[4]))
+            if (a.size >= 5) {
+                val name = a[4]
+                val col = if (a.size >= 6) a[5].toIntOrNull() ?: defaultZoneColor(name, out.size)
+                          else defaultZoneColor(name, out.size)
+                out.add(Zone(a[0].toIntOrNull() ?: 0, a[1].toIntOrNull() ?: 0,
+                    a[2].toIntOrNull() ?: 0, a[3].toIntOrNull() ?: 0, name, col))
+            }
         }
         return out
+    }
+
+    /** 旧版本分区没有存颜色，按名字/序号回填与 defaultAreas 一致的配色 */
+    private fun defaultZoneColor(name: String, idx: Int): Int = when (name) {
+        "ADS" -> 0x665EE1FF
+        "开火" -> 0x66FF5A4E
+        "摇杆" -> 0x666EE7B7
+        "扳机" -> 0x66FFCC44
+        else -> when (idx) {
+            0 -> 0x665EE1FF
+            1 -> 0x66FF5A4E
+            2 -> 0x666EE7B7
+            else -> 0x66FFCC44
+        }
     }
 }

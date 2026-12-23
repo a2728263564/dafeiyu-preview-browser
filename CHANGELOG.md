@@ -22,10 +22,13 @@
 - `algorithms/notes/aimcontroller_dump.txt`：`AimController` 11 个方法的指令级 dump
 - `.nojekyll`：让 GitHub Pages 原样发布（不套 Jekyll 过滤）
 - `demos/dafeiyu-app/`：大肥鱼 1.02.95 可交互 HTML 演示——App 的 12 个真实 WebView 页面（`main_ui` / `theme_settings` / `float_menu` / 9 个 `dialog_*`）+ 演示版桥桩 `bridge.js`，启动页 → 公益广告 → 主页的完整流程、页签与二级页、弹窗、悬浮菜单四页签都能真点，欢迎语音可播，`‹ 返回` / Esc 回主页
+- `android-yolo-aim/`：完整可构建的 Android 工程（纯 Root）——`MainActivity`、`CaptureService`、`AimEngine`、`AimConfig`、`KalmanTracker`、`BezierMover`、`TriggerController`、`AutoTuner`、`DeltaClasses`、`RootBridge`、`GyroController`、`HudView`、`AreaSettingsView` 等 21 个 Kotlin 源文件 + `jniLibs/arm64-v8a/` 15 个 `.so` + `assets/` 2 个模型 + Gradle 工程，`./gradlew assembleDebug` 直接出包
 - `demos/ui-shots/`：大肥鱼 1.02.95 全部界面样式图鉴（21 张 2× PNG + `index.png` 联系表 + `index.html` + `voice_welcome.mp3`），由 App 真实 WebView 页面渲染而来
 
 ### 变更
 
+- `android-yolo-aim/` 接入仓库，与 `algorithms/aim-assist/src/`、`algorithms/touch/src/` 冲突的同名 `.kt` 已删除（以工程内版本为准），文档链接改指工程源码
+- 只保留 root 注入方案：`algorithms/touch/README.md`、`root/README.md`、根 `README.md`、`index.html` 去掉 Shizuku 路径，smali 里的 Shizuku 类仅作留档
 - README 改写仓库组成与目录树，补充「逆向分析产物」一节
 - README 增加「在线预览（GitHub Pages）」一节：索引与 5 个 demo 的直达链接
 - `algorithms/README.md` 目录树补 `touch/`、`aim-assist/`、`aimcontroller_dump.txt`

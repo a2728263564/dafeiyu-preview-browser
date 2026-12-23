@@ -29,14 +29,14 @@ notes/
   kalman_bezier.txt       49,121 B  KalmanObjectTracker + BezierMover 指令级 dump（8 个方法）
   gyro_uinput.txt         52,490 B  GyroController + UinputInjector 指令级 dump（46 个方法）
   aimcontroller_dump.txt  46,299 B  AimController 11 个方法的指令级 dump
-touch/                              触摸注入方案（文档 + 重写实现）
+touch/                              触摸注入方案（文档）
   README.md             协议 / uinput 事件序列 / 分区与避让 / 陀螺仪共享区 / 失败模式
-  src/RootBridge.kt     root daemon 客户端（行协议、量程探测、aim/hold/idle、独立触点开火）
-  src/GyroController.kt 陀螺仪 shim 注入 + 共享区读写
-aim-assist/                         吸附瞄准方案（文档 + 重写实现）
+aim-assist/                         吸附瞄准方案（文档）
   README.md             选靶评分 / 卡尔曼 / 瞄准点 / PID·贝塞尔·陀螺仪 / 稳定边界 / 开火 / 参数表
-  src/AimEngine.kt / AimConfig.kt / KalmanTracker.kt / BezierMover.kt
-  src/TriggerController.kt / AutoTuner.kt / DeltaClasses.kt
+../android-yolo-aim/                完整可编译 Android 工程（纯 Root）——两份方案的实现都在这里
+  app/src/main/java/com/example/yoloaim/
+    RootBridge.kt  GyroController.kt  AimEngine.kt  AimConfig.kt  KalmanTracker.kt
+    BezierMover.kt  TriggerController.kt  AutoTuner.kt  DeltaClasses.kt  MainActivity.kt …
 ```
 
 两份方案文档：
@@ -85,10 +85,8 @@ controller/TriggerController         processTrigger(List, F, F, Z)
         ▼
 util/ProjectionHolder                录屏像素坐标 → 屏幕触摸坐标（ProjectionHolder$ModelEntry）
         ▼
-注入：injector/RootInjectorClient（su + libroot_daemon.so）
-      / ShizukuInjectorClient（Shizuku，RemoteInjectorService）
-      / UinputInjector（/dev/uinput）
-      详见 ../root/
+注入：injector/RootInjectorClient（su + libroot_daemon.so → /dev/uinput 独立触点）
+      详见 ../root/ 与 ../android-yolo-aim/
 ```
 
 `service/AutoTuner` 是瞄准参数的自动搜索：静态表 `KP_VALUES` / `PERIOD_VALUES` / `SMOOTH_VALUES` /
@@ -104,8 +102,9 @@ util/ProjectionHolder                录屏像素坐标 → 屏幕触摸坐标�
 
 ## 与其它目录的关系
 
+- 完整 Android 工程（纯 Root，可直接构建）：[`../android-yolo-aim/`](../android-yolo-aim/README.md)
 - 模型与模型注册表：[`../models/`](../models/README.md)
-- Root / Shizuku / uinput 注入与内核驱动方案：[`../root/`](../root/README.md)
+- Root 注入与内核驱动方案：[`../root/`](../root/README.md)
 - 整体逆向报告（APK 指纹、清单、资源、native、重建命令）：[`../docs/REPORT.md`](../docs/REPORT.md)
 
 ## 来源与许可

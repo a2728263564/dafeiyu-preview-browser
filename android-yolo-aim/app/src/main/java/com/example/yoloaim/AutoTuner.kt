@@ -25,12 +25,14 @@ class AutoTuner {
     private var budgetMs = 6000L
     private var t0 = 0L
 
-    /** 每帧喂入真实瞄准误差（屏幕像素）与步长抖动 */
+    /** 每帧喂入真实瞄准误差（屏幕像素）与步长抖动；采样来自采集线程，评估在调参线程，必须加锁 */
     fun sample(errPx: Float, jitterPx: Float) {
         if (!running || paused) return
-        samples.add(abs(errPx))
-        if (abs(errPx) < AimConfig.convergeThresh) convergeFrames++
-        if (jitterPx > 0f) samples.add(jitterPx * 6f)
+        synchronized(samples) {
+            samples.add(abs(errPx))
+            if (abs(errPx) < AimConfig.convergeThresh) convergeFrames++
+            if (jitterPx > 0f) samples.add(jitterPx * 6f)
+        }
     }
 
     /** 在预算内对候选网格做真实评估，选最优写回 */
@@ -54,9 +56,10 @@ class AutoTuner {
                 SystemClock.sleep(30L)
             // 应用候选并等待真实帧样本（由 CaptureService 每帧 sample）
             AimConfig.kp = c.kp; AimConfig.moveSmooth = c.moveSmooth; AimConfig.pidSamplePeriodMs = c.period
-            samples.clear(); convergeFrames = 0
+            synchronized(samples) { samples.clear(); convergeFrames = 0 }
             val waitUntil = SystemClock.uptimeMillis() + 180L
-            while (running && SystemClock.uptimeMillis() < waitUntil && samples.size < 8)
+            while (running && SystemClock.uptimeMillis() < waitUntil &&
+                synchronized(samples) { samples.size } < 8)
                 SystemClock.sleep(10L)
             val s = evaluate(c)
             if (bestScore == null || s.cost < bestScore!!.cost) bestScore = s
@@ -76,12 +79,12 @@ class AutoTuner {
         return bestScore
     }
 
-    private fun evaluate(c: Candidate): Score {
+    private fun evaluate(c: Candidate): Score = synchronized(samples) {
         if (samples.isEmpty()) return Score(c, 999f, 0f, 0, 999f)
         val avg = (samples.sum() / samples.size).toFloat()
         val jitter = max(0f, (samples.maxOrNull() ?: avg) - avg)
         val cost = avg + jitter * 1.5f - convergeFrames * 0.8f
-        return Score(c, avg, jitter, convergeFrames, cost)
+        Score(c, avg, jitter, convergeFrames, cost)
     }
 
     fun cancel() { running = false; status = "已取消" }

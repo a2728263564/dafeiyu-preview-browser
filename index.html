@@ -121,17 +121,22 @@
       <p class="t">algorithms/ 算法链路</p>
       <p class="d">推理 → 跟踪 → 瞄准 / 开火 → 注入，全链路 smali 类与方法签名。</p>
     </a>
+    <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/tree/main/android-yolo-aim">
+      <p class="t">android-yolo-aim/ · 完整 Android 工程（纯 Root）</p>
+      <p class="d">能直接 ./gradlew assembleDebug 出包：采集 → libaimbot.so 推理 → AimEngine 锁敌 → RootBridge（su + libroot_daemon.so）→ HUD；含 jniLibs 15 个 .so 与 2 个模型。</p>
+      <div class="m"><span class="tag">纯 Root</span><span class="tag">21 个 .kt</span><span class="tag">201 MB</span></div>
+    </a>
     <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/root/README.md">
       <p class="t">root/ 注入方案</p>
-      <p class="d">daemon 行协议、内核驱动 aim_touch、Shizuku 对照、patch_root_only.py。</p>
+      <p class="d">daemon 行协议、内核驱动 aim_touch、patch_root_only.py（只留 root）。</p>
     </a>
     <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/touch/README.md">
       <p class="t">触摸注入方案</p>
-      <p class="d">root daemon 行协议、uinput 事件序列、分区避让与贴边重锚、陀螺仪共享区布局、失败模式；附 RootBridge.kt / GyroController.kt。</p>
+      <p class="d">root daemon 行协议、uinput 事件序列、分区避让与贴边重锚、陀螺仪共享区布局、失败模式；只保留 root 方案。</p>
     </a>
     <a class="card" href="https://github.com/a2728263564/dafeiyu-preview-browser/blob/main/algorithms/aim-assist/README.md">
       <p class="t">吸附瞄准方案</p>
-      <p class="d">lockedBoxScore 选靶、卡尔曼预测、aimY 瞄准点、PID / 贝塞尔 / 陀螺仪三模式、开火判定与全部参数默认值；附 7 个 .kt 实现。</p>
+      <p class="d">lockedBoxScore 选靶、卡尔曼预测、aimY 瞄准点、PID / 贝塞尔 / 陀螺仪三模式、开火判定与全部参数默认值；实现在 android-yolo-aim/ 工程里。</p>
     </a>
   </div>
 

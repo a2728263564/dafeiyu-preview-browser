@@ -30,8 +30,9 @@ object RootBridge {
     @Volatile private var sw = 0
     @Volatile private var sh = 0
     @Volatile private var rot = 0
-    @Volatile private var devW = 0
-    @Volatile private var devH = 0
+    /** 触摸屏 ABS_MT_POSITION 最大量程，BootInit 第 7 步要读，必须对外可见 */
+    @Volatile var devW = 0
+    @Volatile var devH = 0
 
     private var proc: Process? = null
     private var stdin: OutputStream? = null
@@ -184,14 +185,6 @@ object RootBridge {
     }
 
     // ── 开火扳机（独立触点，不抢吸附手指）──
-    @Synchronized
-    fun triggerTap(x: Int, y: Int) {
-        if (!connected) return
-        cmd(String.format(Locale.US, "TRIGGER_DOWN %d %d", x, y))
-        Thread.sleep(AimConfig.triggerDurationMs.toLong().coerceIn(10, 200))
-        cmd("TRIGGER_UP")
-    }
-
     @Synchronized
     fun triggerDown(x: Int, y: Int) {
         if (!connected || triggerDown) return
