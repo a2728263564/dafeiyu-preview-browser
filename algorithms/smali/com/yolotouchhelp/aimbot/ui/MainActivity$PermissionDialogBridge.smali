@@ -73,24 +73,13 @@
 
 .method private static final grantPrivilege$lambda$1(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
     .registers 3
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_11} :catch_12
-    :try_start_0
-    invoke-static {v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->access$getRootAvailable$p(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)Z
-    move-result v0
-    if-nez v0, :L26
-    const/16 v0, 10001
-    invoke-static {v0}, Lrikka/shizuku/Shizuku;->requestPermission(I)V
-    :try_end_11
-    return-void
-    :catch_12
     check-cast v2, Landroid/content/Context;
-    const-string v0, "Shizuku 不可用"
+    const-string v0, "需要 Root 权限"
     check-cast v0, Ljava/lang/CharSequence;
     const/4 v1, 0
     invoke-static {v2, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
     move-result-object v2
     invoke-virtual {v2}, Landroid/widget/Toast;->show()V
-    :L26
     return-void
 .end method
 

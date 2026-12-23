@@ -7,7 +7,7 @@
 ### 新增
 
 - `models/`：11 个 TFLite 推理模型（合计 109.80 MiB）+ `models.json` 注册表
-- `algorithms/`：应用自有代码 501 个 smali（`com.yolotouchhelp.aimbot`）+ `notes/` 指令级 dump
+- `algorithms/`：应用自有代码 488 个 smali（`com.yolotouchhelp.aimbot`，纯 root 注入）+ `notes/` 指令级 dump
   （KalmanObjectTracker / BezierMover / GyroController / UinputInjector）
 - `root/`：root daemon 行协议 dump、内核驱动 `aim_touch` 源码与构建脚本、`patch_root_only.py`、
   `libroot_daemon.so`、第二套 root 方案说明
@@ -27,9 +27,11 @@
 
 ### 变更
 
+- 彻底移除非 root 注入：删除 13 个相关 smali 类（注入客户端、远端注入服务、AIDL 接口、初始化回退 lambda、权限监听 lambda），`FloatService` 初始化失败不再回退、`MainActivity` 权限/触摸状态只认 Root、权限弹窗授权只提示需要 Root；`root/patch_root_only.py` 一并从仓库移除；文档与 4 个 `demos/ui-preview/` 页面里的相关文案全部改成 Root
+
 - `android-yolo-aim/` 接入仓库，与 `algorithms/aim-assist/src/`、`algorithms/touch/src/` 冲突的同名 `.kt` 已删除（以工程内版本为准），文档链接改指工程源码
-- 只保留 root 注入方案：`algorithms/touch/README.md`、`root/README.md`、根 `README.md`、`index.html` 去掉 Shizuku 路径，smali 里的 Shizuku 类仅作留档
-- 演示 UI 与功能同步成纯 Root：`demos/dafeiyu-app/dialog_permission.html` 去掉「授权 Shizuku」（改为「授权 Root」，说明改为 su → libroot_daemon.so → /dev/uinput），`bridge.js` 的 `PermissionHost.grantPrivilege/grantOverlay` 在演示里直接把权限模式写成「Root 已授权 · uinput 独立触点」并弹提示；`demos/aim-webgl-demo.html` 的 Shizuku 状态改「Root 注入」；`demos/ui-shots/dialog_permission.png` 与 `index.png` / `index.html` 按新 UI 重渲染
+- 只保留 root 注入方案：`algorithms/touch/README.md`、`root/README.md`、根 `README.md`、`index.html` 只写 root daemon 与内核驱动两条路径
+- 演示 UI 与功能同步成纯 Root：`demos/dafeiyu-app/dialog_permission.html` 的授权按钮改为「授权 Root」（说明为 su → libroot_daemon.so → /dev/uinput），`bridge.js` 的 `PermissionHost.grantPrivilege/grantOverlay` 在演示里直接把权限模式写成「Root 已授权 · uinput 独立触点」并弹提示；`demos/aim-webgl-demo.html` 的状态改「Root 注入」；`demos/ui-shots/dialog_permission.png` 与 `index.png` / `index.html` 按新 UI 重渲染
 - README 改写仓库组成与目录树，补充「逆向分析产物」一节
 - README 增加「在线预览（GitHub Pages）」一节：索引与 5 个 demo 的直达链接
 - `algorithms/README.md` 目录树补 `touch/`、`aim-assist/`、`aimcontroller_dump.txt`

@@ -10,7 +10,7 @@
 | 包名 | `com.dafeiyu` |
 | versionCode / versionName | 97 / 1.02.95 |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
-| 主命名空间（代码） | `com.yolotouchhelp.aimbot`（501 个类，3800 方法，1604 字段） |
+| 主命名空间（代码） | `com.yolotouchhelp.aimbot`（488 个类，只保留 root 注入相关类） |
 | ABI | 仅 `arm64-v8a` |
 | 签名 | 含 APK Signing Block（v2/v3 签名块存在），未随包提供私钥 |
 | zip 条目 | 998（stored 236 / deflated 762） |
@@ -41,14 +41,13 @@
 
 - 5845 字节（解码前为二进制 AXML），`<uses-sdk minSdkVersion=31 targetSdkVersion=35>`，
   已去掉 aapt2 注入的 `compileSdkVersion / compileSdkVersionCodename / platformBuildVersionCode / platformBuildVersionName`。
-- 权限（10 条 + 1 定义为自用 + 1 为 Shizuku）：
+- 权限（10 条 + 1 定义为自用）：
 
 ```
 INTERNET, SYSTEM_ALERT_WINDOW, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION,
 VIRTUAL_INPUT_DEVICE, INJECT_EVENTS, RECORD_AUDIO,
 WRITE_EXTERNAL_STORAGE(maxSdk 28), READ_EXTERNAL_STORAGE(maxSdk 32),
-com.dafeiyu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION,
-moe.shizuku.manager.permission.API_V23
+com.dafeiyu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ```
 
 - 组件：
@@ -59,12 +58,10 @@ moe.shizuku.manager.permission.API_V23
 | activity | `com.yolotouchhelp.aimbot.ui.ThemeSettingsActivity` | exported=false |
 | activity | `com.yolotouchhelp.aimbot.ui.SettingsActivity` | exported=false，enableOnBackInvokedCallback=true |
 | service | `com.yolotouchhelp.aimbot.service.FloatService` | exported=false，foregroundServiceType=mediaProjection |
-| provider | `rikka.shizuku.ShizukuProvider` | exported=true，authorities `com.dafeiyu.shizuku` |
 | provider | `androidx.startup.InitializationProvider` | authorities `com.dafeiyu.androidx-startup`，挂 emoji2 / lifecycle / profileinstaller 初始化器 |
 | receiver | `androidx.profileinstaller.ProfileInstallReceiver` | exported=true，permission=android.permission.DUMP |
 
 - `<uses-native-library>`（均 required=false）：`libcdsprpc.so`、`libadsprpc.so`、`libvmmem.so`、`vendor.qti.hardware.dsp@1.0.so`、`libOpenCL.so`（高通 QNN/DSP 加速用）。
-- `<meta-data>`：`moe.shizuku.client.V3_SUPPORT = true`。
 - 已还原的枚举属性示例：`protectionLevel="signature"`、
   `configChanges="keyboardHidden|orientation|screenLayout|screenSize"`、`foregroundServiceType="mediaProjection"`、
   `layout_width="match_parent"` 等；全树残留 `@0x…` / `?0x…` 引用 **0 处**。
@@ -100,12 +97,11 @@ moe.shizuku.manager.permission.API_V23
 | smali 体积 | 49.9 MiB | 6.1 MiB | 56.0 MiB |
 | 反汇编错误 | 0 | 0 | 0 |
 
-- 字段总计 32,961；包 286 个；`COM.yolotouchhelp.aimbot` 应用自有代码 501 类 / 3,800 方法。
+- 字段总计 32,961；包 286 个；`COM.yolotouchhelp.aimbot` 应用自有代码 488 类（已去掉非 root 注入的类）。
 - 应用主要包：`service`(212 类)、`ui`(163)、`view`(39)、`manager`(20)、`injector`(16)、`inference`(8)、`controller`(7)、`net`(6)、`util`(5)、`databinding`(4)、`model`(4)、`ai`(3)。
 - 第三方代码：`androidx.*`（appcompat / core / constraintlayout / recyclerview / material / lifecycle …）、
   `kotlin.*` + `kotlinx.coroutines.*`、`kotlinx.serialization`（`kotlin.text/time/uuid` 内建）、
-  `ai.onnxruntime.*`、`org.tensorflow.lite.*`、`moe.shizuku.*`（API + server）、`rikka.shizuku.*`（Shizuku 客户端封装 + provider）、
-  `rikka.sui.*`、`org.intellij.*` + `org.jetbrains.*`（kotlin 元数据/annotations）、`org.jspecify.*`、
+  `ai.onnxruntime.*`、`org.tensorflow.lite.*`、`rikka.sui.*`、`org.intellij.*` + `org.jetbrains.*`（kotlin 元数据/annotations）、`org.jspecify.*`、
   `_COROUTINE`、`com.google.*`（androidx/emoji 等）。
 - 反汇编过程中修掉的 6 个解析 bug（均有记录）：insn 偏移步长 2 字节（原按 4 字节错位）、
   packed/sparse-switch payload 步长、catch 标签注册顺序、静态初值顺序（按 class_data 序号对齐）、
@@ -150,7 +146,6 @@ moe.shizuku.manager.permission.API_V23
 | kotlinx-coroutines-android / core | 1.8.1 |
 | androidx.lifecycle:* / androidx.arch.core:core-runtime | **未记录**（`.version` 内为占位串，`app/build.gradle` 中填推断值 2.8.7） |
 | ai.onnxruntime（ONNX Runtime） | **未直接记录**；`libonnxruntime.so` 版本节点 `VERS_1.17.1` → 推断 1.17.1 |
-| Shizuku-API（moe.shizuku + rikka.shizuku） | **未记录**；推断 13.1.5 |
 | TensorFlow Lite（org.tensorflow.lite） | **未记录**；推断 2.16.1 |
 
 ## 7. native 库（42 个，199.57 MiB）
@@ -207,6 +202,6 @@ apksigner verify --print-certs signed.apk
 - **dex 注解目录未输出**：`annotations_directory_item`（注解与系统注解）未生成 smali 注解块；不影响类/方法/字段与指令还原，只丢失注解元数据。
 - **调试信息行号仅部分保留**：未生成 `.line`/`.local` 指令（保留 `.source` 文件名与字段/方法签名）。
 - **resources.arsc 不在工程内**：由 aapt2 从 `res/` 重新编译生成；本环境无 aapt2，未做编译回归。
-- **第三方库源码未还原**：onnxruntime / tensorflow-lite / QNN / shizuku / androidx / kotlin 等均为官方产物，未做反编译。
-- **版本无法确定的三方依赖**（lifecycle、onnxruntime 边角、shizuku、tflite）在 `app/build.gradle` 中以推断值 + 注释标出。
+- **第三方库源码未还原**：onnxruntime / tensorflow-lite / QNN / androidx / kotlin 等均为官方产物，未做反编译。
+- **版本无法确定的三方依赖**（lifecycle、onnxruntime 边角、tflite）在 `app/build.gradle` 中以推断值 + 注释标出。
 - **重签名不可复现原签名**；`original/` 仅保留 META-INF 版本文件与 Kotlin 元数据，不含签名块。

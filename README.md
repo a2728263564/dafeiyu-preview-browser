@@ -49,10 +49,10 @@ demo/
   index.html          桥桩自测页（不需要 App 资产）
   notice.html         二级页样例
 models/               11 个 TFLite 推理模型 + models.json 注册表（109.8 MiB）
-algorithms/           应用自有代码的 smali（501 个）+ 算法 dump（Kalman / Bezier / Gyro / uinput / AimController）
+algorithms/           应用自有代码的 smali（488 个）+ 算法 dump（Kalman / Bezier / Gyro / uinput / AimController）
   touch/              触摸注入方案（README，只保留 root）
   aim-assist/         吸附瞄准方案（README）
-root/                 root 注入方案：daemon 行协议、内核驱动 aim_touch、改包脚本、libroot_daemon.so
+root/                 root 注入方案：daemon 行协议、内核驱动 aim_touch、libroot_daemon.so
 android-yolo-aim/     完整 Android 工程（纯 Root）：Java/Kotlin 源码 + jniLibs + 模型 + Gradle，可直接出包
 demos/                5 个 HTML 演示 + ui-preview/ 12 个样式预览 + dafeiyu-app/ 可交互演示 + ui-shots/ 21 张真实界面图鉴
 docs/                 逆向报告 REPORT.md、assets 清单 ASSETS.md
@@ -63,10 +63,10 @@ docs/                 逆向报告 REPORT.md、assets 清单 ASSETS.md
 | 目录 | 内容 | 说明 |
 | --- | --- | --- |
 | [`models/`](models/README.md) | 11 个 `.tflite`（109.8 MiB）+ `models.json` | 推理模型与注册表，APK `assets/` 原样拷贝 |
-| [`algorithms/`](algorithms/README.md) | 501 个 smali + `notes/` 指令级 dump | 应用自有代码 `com.yolotouchhelp.aimbot`，推理 → 跟踪 → 瞄准/开火 → 注入链路 |
+| [`algorithms/`](algorithms/README.md) | 488 个 smali + `notes/` 指令级 dump | 应用自有代码 `com.yolotouchhelp.aimbot`，推理 → 跟踪 → 瞄准/开火 → 注入链路 |
 | [`algorithms/touch/`](algorithms/touch/README.md) | 触摸注入方案：root daemon 行协议、uinput 事件序列、分区避让、陀螺仪共享区 | 对应 `injector/` smali，只保留 root 方案 |
 | [`algorithms/aim-assist/`](algorithms/aim-assist/README.md) | 吸附瞄准方案：选靶评分、卡尔曼、瞄准点、PID / 贝塞尔 / 陀螺仪、开火、参数表 | 对应 `controller/` smali，实现见 `android-yolo-aim/` |
-| [`root/`](root/README.md) | daemon 行协议、内核驱动 `aim_touch`、改包脚本、`libroot_daemon.so` | 两条 root 注入路径：root daemon / 内核驱动 |
+| [`root/`](root/README.md) | daemon 行协议、内核驱动 `aim_touch`、`libroot_daemon.so` | 两条 root 注入路径：root daemon / 内核驱动 |
 | [`android-yolo-aim/`](android-yolo-aim/README.md) | 完整 Android 工程（纯 Root）：`MainActivity`、`CaptureService`、`AimEngine`、`RootBridge`、HUD、分区编辑 + `jniLibs` + 2 个模型 | `./gradlew assembleDebug` 直接出包，`applicationId com.dafeiyu` |
 | [`demos/`](demos/README.md) | 5 个 HTML 演示 + `ui-preview/` 12 个样式预览 + `dafeiyu-app/` 可交互演示（12 个真实页面 + 桥桩） + `ui-shots/` 21 张真实界面图鉴 | 自包含页面，双击即可在浏览器打开 |
 | [`docs/`](docs/README.md) | `REPORT.md`（逆向报告）、`ASSETS.md`（assets 清单） | 清单/资源/代码/native/assets 还原记录 |
@@ -85,7 +85,7 @@ MediaProjection 全屏采集 (CaptureService, ImageReader RGBA_8888)
   → RootBridge（su → libroot_daemon.so → /dev/uinput 独立触点）→ 悬浮 HUD
 ```
 
-- **注入只有 root 一条**：`RootBridge.kt` 连 `libroot_daemon.so`，没有 Shizuku / `input` 命令 / 非 root 回退
+- **注入只有 root 一条**：`RootBridge.kt` 连 `libroot_daemon.so`（su → /dev/uinput 独立触点），没有任何其它注入后端或回退
 - 9 步 Root 自检（配置与模型 → su → daemon → 量程 → 分区 → 录屏 → 模型 → HUD 授权 → 陀螺仪 shim），全绿才解锁「开始」
 - 界面：状态卡片 4 行、8 个实时滑杆、7 类目标筛选、HUD 四开关、分区拖拽编辑、自动调参
 - 依赖：`jniLibs/arm64-v8a/` 15 个 `.so`（`libaimbot.so`、`libroot_daemon.so`、`libgyro_shim.so` + QNN/LiteRT 运行时）、

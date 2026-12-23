@@ -8,7 +8,6 @@
 .field public static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->EXTRA_MODEL_NAME:Ljava/lang/String; = "model_name"
 .field public static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->EXTRA_STATE:Ljava/lang/String; = "state"
 .field private static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->IMPORTED_MODELS_DIR:Ljava/lang/String; = "imported_models"
-.field private static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->REQ_SHIZUKU:I = 10001
 .field private static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->TELEGRAM_URL:Ljava/lang/String; = "https://t.me/Xunleiai"
 .field private static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->USER_MODELS_FILE:Ljava/lang/String; = "user_models.json"
 .field private static final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->WALLPAPER_FILE:Ljava/lang/String; = "wallpaper.jpg"
@@ -47,7 +46,6 @@
 .field private Lcom/yolotouchhelp/aimbot/ui/MainActivity;->remoteChecked:Z
 .field private Lcom/yolotouchhelp/aimbot/ui/MainActivity;->rootAvailable:Z
 .field private Lcom/yolotouchhelp/aimbot/ui/MainActivity;->selectedModelIndex:I
-.field private final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener:Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;
 .field private Lcom/yolotouchhelp/aimbot/ui/MainActivity;->startupUpdateChecked:Z
 .field private final Lcom/yolotouchhelp/aimbot/ui/MainActivity;->stateListener:Lkotlin/jvm/functions/Function2;
 .field private Lcom/yolotouchhelp/aimbot/ui/MainActivity;->updateDialog:Lcom/yolotouchhelp/aimbot/ui/MainActivity$HtmlDialogHandle;
@@ -188,12 +186,6 @@
     return-void
 .end method
 
-.method public static synthetic $r8$lambda$JZb-RovhuuRCsI0ImNlYV5Q3gv4(Lcom/yolotouchhelp/aimbot/ui/MainActivity;II)V
-    .registers 3
-    invoke-static {v0, v1, v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener$lambda$3(Lcom/yolotouchhelp/aimbot/ui/MainActivity;II)V
-    return-void
-.end method
-
 .method public static synthetic $r8$lambda$KIwsdfjUxq2zPvjO5EEG2mzg8EY(Lcom/yolotouchhelp/aimbot/ui/MainActivity;ILjava/lang/String;)V
     .registers 3
     invoke-static {v0, v1, v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->stateListener$lambda$1$lambda$0(Lcom/yolotouchhelp/aimbot/ui/MainActivity;ILjava/lang/String;)V
@@ -286,12 +278,6 @@
     invoke-static {v0}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->buildModelJson$lambda$92$lambda$91(Ljava/util/Map$Entry;)Ljava/lang/CharSequence;
     move-result-object v0
     return-object v0
-.end method
-
-.method public static synthetic $r8$lambda$V9AuzAvVs6xLKhqAp9wnVV8M6CA(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
-    .registers 1
-    invoke-static {v0}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener$lambda$3$lambda$2(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
-    return-void
 .end method
 
 .method public static synthetic $r8$lambda$XyH7yCGr6-RZM4A7kWysR5kksS0(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)Lkotlin/Unit;
@@ -492,9 +478,6 @@
     new-instance v0, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda53;
     invoke-direct {v0, v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda53;-><init>(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
     iput-object v0, v2, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->stateListener:Lkotlin/jvm/functions/Function2;
-    new-instance v0, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda54;
-    invoke-direct {v0, v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda54;-><init>(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
-    iput-object v0, v2, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener:Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;
     new-instance v0, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;
     invoke-direct {v0}, Landroidx/activity/result/contract/ActivityResultContracts$StartActivityForResult;-><init>()V
     check-cast v0, Landroidx/activity/result/contract/ActivityResultContract;
@@ -3258,29 +3241,12 @@
 
 .method private final getPrivilegeStatus()Ljava/lang/String;
     .registers 2
-    .catch Ljava/lang/Exception; {:L7 .. :try_end_27} :catch_28
     iget-boolean v0, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->rootAvailable:Z
     if-eqz v0, :L7
     const-string v1, "Root"
     return-object v1
     :L7
-    invoke-static {}, Lrikka/shizuku/Shizuku;->pingBinder()Z
-    move-result v0
-    if-nez v0, :L16
-    const-string v1, "Shizuku 连接中"
-    return-object v1
-    :L16
-    invoke-direct {v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->isShizukuGranted()Z
-    move-result v1
-    if-eqz v1, :L25
-    const-string v1, "Shizuku 已授权"
-    return-object v1
-    :L25
-    const-string v1, "Shizuku 未授权"
-    :try_end_27
-    return-object v1
-    :catch_28
-    const-string v1, "Shizuku 不可用"
+    const-string v1, "未授权"
     return-object v1
 .end method
 
@@ -3297,12 +3263,6 @@
     const-string v2, "Root 触摸注入"
     return-object v2
     :L16
-    invoke-direct {v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->isShizukuGranted()Z
-    move-result v2
-    if-eqz v2, :L25
-    const-string v2, "Shizuku 触摸注入"
-    return-object v2
-    :L25
     const-string v2, "等待权限"
     return-object v2
 .end method
@@ -3588,17 +3548,7 @@
 .method private final isInjectorAvailable()Z
     .registers 2
     iget-boolean v0, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->rootAvailable:Z
-    if-nez v0, :L13
-    invoke-direct {v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->isShizukuGranted()Z
-    move-result v1
-    if-eqz v1, :L11
-    goto :L13
-    :L11
-    const/4 v1, 0
-    return v1
-    :L13
-    const/4 v1, 1
-    return v1
+    return v0
 .end method
 
 .method private final isNewerVersion(Ljava/lang/String;)Z
@@ -3877,23 +3827,6 @@
     throw v1
     :catch_97
     return v5
-.end method
-
-.method private final isShizukuGranted()Z
-    .registers 2
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_11} :L14
-    const/4 v1, 0
-    :try_start_1
-    invoke-static {}, Lrikka/shizuku/Shizuku;->pingBinder()Z
-    move-result v0
-    if-eqz v0, :L14
-    invoke-static {}, Lrikka/shizuku/Shizuku;->checkSelfPermission()I
-    move-result v0
-    :try_end_11
-    if-nez v0, :L14
-    const/4 v1, 1
-    :L14
-    return v1
 .end method
 
 .method private final loadDefaultModel()V
@@ -5752,25 +5685,6 @@
     return-void
 .end method
 
-.method private static final shizukuListener$lambda$3(Lcom/yolotouchhelp/aimbot/ui/MainActivity;II)V
-    .registers 4
-    const/16 v0, 10001
-    if-ne v2, v0, :L14
-    if-nez v3, :L14
-    new-instance v2, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda33;
-    invoke-direct {v2, v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity$$ExternalSyntheticLambda33;-><init>(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
-    invoke-virtual {v1, v2}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->runOnUiThread(Ljava/lang/Runnable;)V
-    :L14
-    return-void
-.end method
-
-.method private static final shizukuListener$lambda$3$lambda$2(Lcom/yolotouchhelp/aimbot/ui/MainActivity;)V
-    .registers 1
-    invoke-direct {v0}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->updatePermissionStates()V
-    invoke-direct {v0}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->syncPageState()V
-    return-void
-.end method
-
 .method private final showAcknowledgementsDialog()V
     .registers 9
     iget-object v0, v8, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->acknowledgementsDialog:Lcom/yolotouchhelp/aimbot/ui/MainActivity$HtmlDialogHandle;
@@ -7219,40 +7133,17 @@
 
 .method protected onStart()V
     .registers 2
-    .catch Ljava/lang/Exception; {:try_start_11 .. :catch_16} :catch_16
-    .catch Ljava/lang/Exception; {:catch_16 .. :L33} :L33
     invoke-super {v1}, Landroidx/appcompat/app/AppCompatActivity;->onStart()V
     invoke-direct {v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->isRootAvailable()Z
     move-result v0
     iput-boolean v0, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->rootAvailable:Z
-    if-nez v0, :L33
-    :try_start_11
-    iget-object v0, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener:Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;
-    invoke-static {v0}, Lrikka/shizuku/Shizuku;->addRequestPermissionResultListener(Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;)V
-    :catch_16
-    invoke-static {}, Lrikka/shizuku/Shizuku;->pingBinder()Z
-    move-result v0
-    if-eqz v0, :L33
-    invoke-direct {v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->isShizukuGranted()Z
-    move-result v0
-    if-nez v0, :L33
-    const/16 v0, 10001
-    invoke-static {v0}, Lrikka/shizuku/Shizuku;->requestPermission(I)V
-    :L33
     invoke-direct {v1}, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->updatePermissionStates()V
     return-void
 .end method
 
 .method protected onStop()V
     .registers 2
-    .catch Ljava/lang/Exception; {:try_start_7 .. :L12} :L12
     invoke-super {v1}, Landroidx/appcompat/app/AppCompatActivity;->onStop()V
-    iget-boolean v0, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->rootAvailable:Z
-    if-nez v0, :L12
-    :try_start_7
-    iget-object v1, v1, Lcom/yolotouchhelp/aimbot/ui/MainActivity;->shizukuListener:Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;
-    invoke-static {v1}, Lrikka/shizuku/Shizuku;->removeRequestPermissionResultListener(Lrikka/shizuku/Shizuku$OnRequestPermissionResultListener;)Z
-    :L12
     return-void
 .end method
 

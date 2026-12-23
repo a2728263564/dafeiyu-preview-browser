@@ -7,24 +7,23 @@
 ## 目录
 
 ```
-smali/com/yolotouchhelp/aimbot/      应用自有代码，501 个 .smali（3.5 MiB）
+smali/com/yolotouchhelp/aimbot/      应用自有代码，488 个 .smali（3.4 MiB）
   inference/    8   TfliteClassifier（检测 + NMS）、KalmanObjectTracker、JniCallBack
   controller/   7   AimController（选目标 / 三种瞄准执行路径）、TriggerController（自动开火）
   model/        4   DetectionInfo、AimingState、BezierMover、AreaConfig
   manager/      20  InferenceManager（截屏取帧 → 推理）、ConfigManager、AppConfig、
                     OverlayManager、ThemePrefs
-  service/      212 FloatService（悬浮窗/录屏前台服务，尾部大量 lambda）、AutoTuner（自动调参）、
-                    RemoteInjectorService（IRemoteInjector 的 Binder 实现）
-  injector/     16  RootInjectorClient、ShizukuInjectorClient、UinputInjector、GyroController、
-                    TouchInjector / TouchInjectorInterface / InjectorCallback
+  service/      209 FloatService（悬浮窗/录屏前台服务，尾部大量 lambda）、AutoTuner（自动调参）
+  injector/     12  RootInjectorClient（root daemon 客户端）、GyroController、
+                    TouchInjectorInterface / InjectorCallback
   view/         39  FloatBallView、GuiPanelView、OverlayCanvasView、TriggerOverlayView、
                     TouchDisplayView、AreaSettingsView
-  ui/           163 MainActivity（WebView 桥）、SettingsActivity、ThemeSettingsActivity 及各种 bridge
+  ui/           161 MainActivity（WebView 桥）、SettingsActivity、ThemeSettingsActivity 及各种 bridge
   util/         5   ProjectionHolder（录屏坐标 → 触摸坐标投影）、UpdateChecker、ReleaseInfo
   net/          6   WeiyanClient / WeiyanConfig（公告与更新接口）
   ai/           3   DeepSeekClient（AI 对话接口）
   databinding/  4   ViewBinding 生成类
-  (根)          14  R / R$* 资源类 + IRemoteInjector / $Stub / $Stub$Proxy / $Default（AIDL）
+  (根)          10  R / R$* 资源类
 notes/
   kalman_bezier.txt       49,121 B  KalmanObjectTracker + BezierMover 指令级 dump（8 个方法）
   gyro_uinput.txt         52,490 B  GyroController + UinputInjector 指令级 dump（46 个方法）
@@ -44,7 +43,7 @@ aim-assist/                         吸附瞄准方案（文档）
 - 触摸注入：[`touch/README.md`](touch/README.md)
 - 吸附瞄准：[`aim-assist/README.md`](aim-assist/README.md)
 
-501 个类 / 3,800 个方法 / 1,604 个字段（应用自有，见 `docs/REPORT.md` §5）。
+488 个类（应用自有，只保留 root 注入相关的类，见 `docs/REPORT.md` §5）。
 
 ## 算法链路
 

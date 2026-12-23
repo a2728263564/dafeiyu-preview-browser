@@ -18,7 +18,7 @@
 .method public onConnected()V
     .registers 7
     .catch Ljava/lang/Exception; {:try_start_127 .. :try_end_168} :catch_169
-    const-string v0, "RemoteInjector init: "
+    const-string v0, "RootInjector init: "
     iget-object v1, v6, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$commonCallback$1;->this$0:Lcom/yolotouchhelp/aimbot/service/FloatService;
     invoke-virtual {v1}, Lcom/yolotouchhelp/aimbot/service/FloatService;->getTouchClient()Lcom/yolotouchhelp/aimbot/injector/TouchInjectorInterface;
     move-result-object v1

@@ -47,46 +47,19 @@
 
 .method public onError(Ljava/lang/String;)V
     .registers 5
-    .catch Ljava/lang/Exception; {:try_start_31 .. :try_end_54} :catch_55
     const-string v0, "msg"
     invoke-static {v4, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
     new-instance v0, Ljava/lang/StringBuilder;
-    const-string v1, "Root not available ("
+    const-string v1, "Root init failed: "
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    move-result-object v4
-    const-string v0, "), trying Shizuku..."
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    move-result-object v4
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v4
     const-string v0, "FloatService"
-    invoke-static {v0, v4}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-    :try_start_31
-    new-instance v4, Lcom/yolotouchhelp/aimbot/injector/ShizukuInjectorClient;
-    iget-object v1, v3, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1;->this$0:Lcom/yolotouchhelp/aimbot/service/FloatService;
-    check-cast v1, Landroid/content/Context;
-    invoke-direct {v4, v1}, Lcom/yolotouchhelp/aimbot/injector/ShizukuInjectorClient;-><init>(Landroid/content/Context;)V
-    new-instance v1, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1$onError$1;
-    iget-object v2, v3, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1;->this$0:Lcom/yolotouchhelp/aimbot/service/FloatService;
-    iget-object v3, v3, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1;->$commonCallback:Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$commonCallback$1;
-    invoke-direct {v1, v2, v4, v3}, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1$onError$1;-><init>(Lcom/yolotouchhelp/aimbot/service/FloatService;Lcom/yolotouchhelp/aimbot/injector/ShizukuInjectorClient;Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$commonCallback$1;)V
-    check-cast v1, Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;
-    invoke-virtual {v4, v1}, Lcom/yolotouchhelp/aimbot/injector/ShizukuInjectorClient;->connect(Lcom/yolotouchhelp/aimbot/injector/InjectorCallback;)V
-    :try_end_54
-    return-void
-    :catch_55
-    move-exception v3
-    invoke-virtual {v3}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
-    move-result-object v3
-    new-instance v4, Ljava/lang/StringBuilder;
-    const-string v1, "Shizuku init failed: "
-    invoke-direct {v4, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    move-result-object v3
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-    move-result-object v3
-    invoke-static {v0, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    invoke-static {v0, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    iget-object v0, v3, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$1;->$commonCallback:Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$commonCallback$1;
+    invoke-virtual {v0, v4}, Lcom/yolotouchhelp/aimbot/service/FloatService$initTouchInjector$1$commonCallback$1;->onError(Ljava/lang/String;)V
     return-void
 .end method
 

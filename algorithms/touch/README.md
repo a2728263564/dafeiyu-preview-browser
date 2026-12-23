@@ -11,10 +11,7 @@
 | 1 | root daemon（主路） | `RootInjectorClient` | `su` 拉起的独立进程（uid 0） | `libroot_daemon.so` 打开 `/dev/uinput`，写 `EV_ABS` 独立触点 |
 | 2 | 内核驱动（第二方案） | `kernel_touch` JNI → `/dev/aim_touch` | 内核模块 | `input_handle_event()` 直接注入，不经 uinput |
 
-被分析 APK 里还有两条**不采用**的路径，只在 smali 里留档、不进方案：
-`ShizukuInjectorClient`（Shizuku 用户服务）与 `UinputInjector`（进程内直写 `/dev/uinput`）——
-前者要 Shizuku 服务、依赖 SELinux 放行 shell 写 input 节点，后者要求 `/dev/uinput` 对 App 可写，两者在真机上都不可靠。
-`TouchInjector`（Shizuku 反射 `IInputManager.injectInputEvent`）同样是包里没接通的死代码。
+仓库里只有上面两条 root 路径，没有任何其它注入后端。
 
 内核驱动源码：[`../../root/kernel/aim_touch.c`](../../root/kernel/aim_touch.c)，
 说明见 [`../../root/README.md`](../../root/README.md)。
@@ -30,7 +27,7 @@
 - **没有持续按压**：跟枪要求「按住不放、逐帧改坐标」，`swipe` 起手就已经规划好终点，中途改不了。
 - **易被吞**：TargetApp 的前台窗口拿到的是合成后的事件流，`input` 产生的事件更容易被过滤。
 
-所以 `ScreenDetectService.kt` 里那种 `ShizukuExec.swipe()/tap()` 写法只是早期原型，**不作为方案**；
+所以 `input swipe` / `input tap` 那种写法只是早期原型，**不作为方案**；
 `algorithms/` 里也不收录它。要跟枪就走 uinput 的 `DOWN` → `MOVE*` → `UP`。
 
 ## 2. root daemon 行协议（主路，已实测）
@@ -121,11 +118,11 @@ x_abs = round(x * dw / w)，y_abs = round(y * dh / h)
 - **通道稳定**：root daemon 以 uid 0 打开 `/dev/uinput`，注册自己的虚拟触摸屏，写 `ABS_MT_*` 全权限，
   不受 SELinux 对 shell / 普通 App 的限制。
 - **不抢触摸**：独立 `ABS_MT_SLOT` + 独立 `TRACKING_ID`，和玩家手指的 slot 完全分开（第 4 节）。
-- **延迟可控**：一行命令一次 `MOVE`，实测 16 ms 级更新；Shizuku 走 Binder 用户服务、`input` 命令要 fork 进程，都达不到。
+- **延迟可控**：一行命令一次 `MOVE`，实测 16 ms 级更新；`input` 命令要 fork 进程，达不到这个更新率。
 - **两条 root 路都留着**：daemon（uinput）是主路，内核驱动 `/dev/aim_touch` 是备选（不走输入子系统，反检测更好，但要编 ko）。
 
 因此 `android-yolo-aim/` 工程里只实现 root：`RootBridge.kt` 只连 `libroot_daemon.so`，
-没有任何 Shizuku / `input` 命令 / 非 root 回退分支。
+没有任何其它注入后端、`input` 命令或非 root 回退分支。
 
 ## 6. 陀螺仪注入通道（模式 2 的底座）
 
